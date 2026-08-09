@@ -1,0 +1,14 @@
+# coverage / allocation files from julia flags
+*.jl.cov
+*.jl.*.cov
+*.jl.mem
+
+# local preferences
+LocalPreferences.toml
+JuliaLocalPreferences.toml
+
+# solver outputs (figures), regenerated, never committed
+/out/
+
+# OS
+.DS_Store
