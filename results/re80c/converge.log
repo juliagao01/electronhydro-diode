@@ -1,0 +1,5 @@
+BATCH 1 done at iter 105: mean dJ/iter over last 5 = 9.480e-04
+BATCH 2 done at iter 120: mean dJ/iter over last 5 = 4.683e-04
+BATCH 3 done at iter 135: mean dJ/iter over last 5 = 4.278e-04
+CONVERGED (manual stop) at iter 143: last-5 rate 3.02e-04 < 4e-4; machine thrashing
+VERIFY DONE

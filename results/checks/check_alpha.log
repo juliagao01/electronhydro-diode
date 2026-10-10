@@ -1,0 +1,9 @@
+reference Dirichlet channel (80x20, h=0.05): Δp=0.26397  (Poiseuille+drag estimate 0.2600)
+reference Dirichlet channel (160x40, h=0.025): Δp=0.26397
+αmax=   5000 q=0.10 | empty bands: Δp=7.7306 Di-1=8.65e-09 | circle: Δp=(11.2020, 11.2020) Di-1=-2.528e-07
+αmax=   1000 q=0.10 | empty bands: Δp=1.8811 Di-1=9.61e-05 | circle: Δp=(3.3788, 3.3780) Di-1=-2.324e-04
+αmax=    300 q=0.10 | empty bands: Δp=0.8007 Di-1=1.02e-03 | circle: Δp=(1.7943, 1.7929) Di-1=-7.682e-04
+αmax=    100 q=0.10 | empty bands: Δp=0.4485 Di-1=2.20e-03 | circle: Δp=(1.1870, 1.1867) Di-1=-2.429e-04
+αmax=    300 q=0.01 | empty bands: Δp=0.3066 Di-1=2.24e-03 | circle: Δp=(0.9271, 0.9275) Di-1=4.231e-04
+αmax=    100 q=0.01 | empty bands: Δp=0.2398 Di-1=1.27e-03 | circle: Δp=(0.7352, 0.7364) Di-1=1.632e-03
+αmax=     30 q=0.10 | empty bands: Δp=0.2888 Di-1=2.01e-03 | circle: Δp=(0.8199, 0.8210) Di-1=1.341e-03

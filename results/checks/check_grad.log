@@ -1,0 +1,29 @@
+eps_cells=0.5
+cells=1800  h=(0.06666666666666667, 0.05)  I=0.3 γ=0.01
+eval+grad 71.3s  J=0.36175043  Δp=(1.193321, 1.215576)  Di=1.018650
+Newton residuals: 7.584878898767331e-11 3.8948200757304007e-13
+mass balance fwd (source,drain)=(0.30000000000000004, 0.2999999999949453)  rev=(0.29999999999999993, 0.29999999999999866)  I=0.3
+
+--- reciprocity: Re → 0 should give Di → 1
+Re=  0.02  Δp_fwd=0.00075400 Δp_rev=0.00075400  Di-1=2.605e-08
+Re=  0.50  Δp_fwd=0.01885047 Δp_rev=0.01885048  Di-1=9.179e-08
+Re= 30.00  Δp_fwd=1.19332067 Δp_rev=1.21557648  Di-1=1.865e-02
+
+--- finite-difference check, shape parameters
+x0           adjoint= 1.814584e-01  FD= 1.814587e-01  rel.err=1.44e-06
+y0           adjoint=-1.865638e+00  FD=-1.865637e+00  rel.err=7.42e-07
+R0           adjoint= 7.902745e+00  FD= 7.902743e+00  rel.err=1.92e-07
+a2           adjoint=-4.262170e+00  FD=-4.262170e+00  rel.err=2.97e-08
+b2           adjoint= 2.743721e+00  FD= 2.743720e+00  rel.err=5.82e-08
+top xa       adjoint=-3.294509e-02  FD=-3.089132e-02  rel.err=6.65e-02
+top gap w2   adjoint=-4.106313e-03  FD=-4.106346e-03  rel.err=8.03e-06
+top d3       adjoint=-1.329411e-01  FD=-1.329411e-01  rel.err=8.66e-08
+bot d4       adjoint=-1.189377e+00  FD=-1.189379e+00  rel.err=1.02e-06
+
+--- finite-difference check, pixels
+pixel   939 (x=2.57,y=0.03) adjoint= 6.356819e-03  FD= 6.356839e-03  rel.err=3.09e-06
+pixel   940 (x=2.63,y=0.03) adjoint= 1.282702e-02  FD= 1.282702e-02  rel.err=4.54e-08
+pixel  1000 (x=2.63,y=0.08) adjoint= 6.741682e-03  FD= 6.741689e-03  rel.err=1.06e-06
+Precompiling ElectronHydro...
+  15295.8 ms  ✓ ElectronHydro
+  1 dependency successfully precompiled in 18 seconds. 445 already precompiled.
