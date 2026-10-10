@@ -1,0 +1,533 @@
+# Shape + topology optimization of a channel device on a fixed Cartesian pixel grid.
+#
+#   geometry (Fourier obstacle + two cubic-spline wall cut-outs) ──┐ smoothed
+#   free per-pixel density (filtered, then tanh-projected)        ──┴─ Heaviside ─→ χ_c ∈ [0,1] per cell
+#
+# Solid is realised as a Brinkman drag α(χ)·u in the incompressible Navier–Stokes
+# solve of Solver.jl (Borrvall–Petersson interpolation). Objective: diodicity,
+#     J = log Δp_fwd − log Δp_rev        at the same |I| in both directions,
+# plus a binarity penalty β·⟨χ(1−χ)⟩ and a volume penalty on the pixel field.
+# Gradient: exact discrete adjoint of the Newton-converged Gridap system,
+# chained through the projection (ForwardDiff for the shape parameters,
+# analytic + filter-transpose for the pixels). Optimizer: projected Adam.
+
+# ------------------------------------------------------------------ spec
+
+Base.@kwdef struct DesignSpec
+    L::Float64 = 4.0            # channel length (x ∈ [0, L]); left/right faces are the contacts
+    W::Float64 = 1.0            # nominal channel width between the nominal walls
+    margin::Float64 = 0.25      # solid band beyond each nominal wall, where cut-outs are carved
+    n::Tuple{Int,Int} = (160, 60)
+    nharm::Int = 8              # Fourier harmonics of the obstacle radius r(θ) (h≈0.02 resolves ≲8)
+    ncp::Int = 5                # spline control points per wall cut-out
+    Re::Float64 = 50.0          # Re = u_mean·W/ν with u_mean = I/W
+    Da::Float64 = 1.0           # γ = ν/Da
+    ν::Float64 = 0.01
+    alpha_max::Float64 = 5e3    # Brinkman drag of full solid
+    q::Float64 = 0.1            # Borrvall–Petersson convexity parameter
+    eps_cells::Float64 = 0.5    # Heaviside smearing width, in cells (1.0 overshoots wall dissipation ~35%)
+    filter_cells::Float64 = 2.0 # pixel density filter radius, in cells
+    proj_eta::Float64 = 0.2     # tanh projection sharpness of the filtered pixel field
+    design_x::Tuple{Float64,Float64} = (1.0, 3.0)   # design region: pixels, obstacle and cut-outs live here (clean 1W leads)
+    rmin::Float64 = 0.03        # floor on the obstacle radius
+end
+
+Htot(s::DesignSpec) = s.W + 2s.margin
+hcell(s::DesignSpec) = (s.L / s.n[1], Htot(s) / s.n[2])
+nshape(s::DesignSpec) = 3 + 2s.nharm + 2 * (3 + 2s.ncp)
+wall_offset(s::DesignSpec, k) = 3 + 2s.nharm + (k - 1) * (3 + 2s.ncp)
+
+# Shape-parameter vector layout
+#   1 x0, 2 y0, 3 R0, 4:3+N aₙ, 4+N:3+2N bₙ,
+#   then for each wall k=1 (top), 2 (bottom), at offset o = wall_offset(s,k):
+#   o+1 xa, o+2 xb (cut-out window), o+3 … o+3+ncp gap logits (ncp+1 of them),
+#   o+4+ncp … o+3+2ncp depths dᵢ ≥ 0 (into the wall).
+
+"""Starting shape: a slightly offset circle, shallow symmetric bites mid-channel."""
+function default_shape(s::DesignSpec; x0=s.L/2 + 0.15, y0=0.05, R0=0.25, bite=0.04)
+    p = zeros(nshape(s))
+    p[1], p[2], p[3] = x0, y0, R0
+    for k in 1:2
+        o = wall_offset(s, k)
+        p[o+1] = s.L/2 - 0.5
+        p[o+2] = s.L/2 + 0.5
+        p[o+3:o+3+s.ncp] .= 0.0
+        p[o+4+s.ncp:o+3+2s.ncp] .= bite
+    end
+    p
+end
+
+"""Box bounds (lo, hi) per shape parameter; the xa<xb+gap ordering is enforced in `project_shape!`."""
+function shape_bounds(s::DesignSpec)
+    hx, hy = hcell(s)
+    lo = fill(-Inf, nshape(s)); hi = fill(Inf, nshape(s))
+    xa, xb = s.design_x
+    lo[1], hi[1] = xa + 0.2, xb - 0.2
+    lo[2], hi[2] = -0.35 * s.W, 0.35 * s.W
+    lo[3], hi[3] = 0.08, 0.42 * s.W
+    for n in 1:s.nharm                       # per-harmonic bound ~0.12/n keeps r(θ) > 0 and resolvable
+        hi[3+n] = hi[3+s.nharm+n] = 0.12 / n
+        lo[3+n] = lo[3+s.nharm+n] = -0.12 / n
+    end
+    for k in 1:2
+        o = wall_offset(s, k)
+        lo[o+1], hi[o+1] = xa, xb
+        lo[o+2], hi[o+2] = xa, xb
+        lo[o+3:o+3+s.ncp] .= -1.5; hi[o+3:o+3+s.ncp] .= 1.5
+        lo[o+4+s.ncp:o+3+2s.ncp] .= 0.0; hi[o+4+s.ncp:o+3+2s.ncp] .= s.margin - 2hy
+    end
+    lo, hi
+end
+
+function project_shape!(p, s::DesignSpec, lo, hi; min_window=0.4)
+    p .= clamp.(p, lo, hi)
+    for k in 1:2
+        o = wall_offset(s, k)
+        if p[o+2] - p[o+1] < min_window
+            mid = 0.5 * (p[o+1] + p[o+2])
+            p[o+1] = mid - min_window / 2; p[o+2] = mid + min_window / 2
+        end
+        if p[o+1] < lo[o+1]                       # shift the window back into its box
+            δ = lo[o+1] - p[o+1]; p[o+1] += δ; p[o+2] += δ
+        elseif p[o+2] > hi[o+2]
+            δ = p[o+2] - hi[o+2]; p[o+1] -= δ; p[o+2] -= δ
+        end
+    end
+    p
+end
+
+# ------------------------------------------------------------------ mesh
+
+"""
+    channel_model(s) -> model
+
+Cartesian pixel grid on [0,L]×[−Htot/2, Htot/2], tagged "walls" (top, bottom and
+the four corners: no-slip), "left" and "right" (the contacts, left free).
+"""
+function channel_model(s::DesignSpec)
+    H = Htot(s)
+    model = CartesianDiscreteModel((0.0, s.L, -H / 2, H / 2), s.n)
+    labels = get_face_labeling(model)
+    add_tag_from_tags!(labels, "walls", [1, 2, 3, 4, 5, 6])
+    add_tag_from_tags!(labels, "left", [7])
+    add_tag_from_tags!(labels, "right", [8])
+    model
+end
+
+"""Cell centres (xc, yc) in cell order. For the Cartesian model x runs fastest."""
+function cell_centers(model)
+    coords = get_cell_coordinates(Triangulation(model))
+    xc = Float64[]; yc = Float64[]
+    for c in coords
+        m = sum(c) / length(c)
+        push!(xc, m[1]); push!(yc, m[2])
+    end
+    xc, yc
+end
+
+# ------------------------------------------------------------------ geometry → density
+
+softplus(z) = z > 0 ? z + log1p(exp(-z)) : log1p(exp(z))
+smoothfloor(r, rmin; k=50.0) = rmin + softplus(k * (r - rmin)) / k
+heaviside(φ, ε) = 0.5 * (1 + tanh(φ / ε))
+
+"""Natural cubic spline second derivatives M at the knots (xs sorted)."""
+function natural_spline_coeffs(xs::AbstractVector, ys::AbstractVector)
+    T = promote_type(eltype(xs), eltype(ys))
+    m = length(xs)
+    n = m - 2
+    M = zeros(T, m)
+    n >= 1 || return M
+    h = [xs[i+1] - xs[i] for i in 1:m-1]
+    a = zeros(T, n); b = zeros(T, n); c = zeros(T, n); d = zeros(T, n)
+    for i in 1:n
+        a[i] = h[i]
+        b[i] = 2 * (h[i] + h[i+1])
+        c[i] = h[i+1]
+        d[i] = 6 * ((ys[i+2] - ys[i+1]) / h[i+1] - (ys[i+1] - ys[i]) / h[i])
+    end
+    for i in 2:n                      # Thomas algorithm
+        w = a[i] / b[i-1]
+        b[i] -= w * c[i-1]
+        d[i] -= w * d[i-1]
+    end
+    M[n+1] = d[n] / b[n]
+    for i in n-1:-1:1
+        M[i+1] = (d[i] - c[i] * M[i+2]) / b[i]
+    end
+    M
+end
+
+"""Evaluate the natural cubic spline; zero outside the knot window (endpoint values are 0)."""
+function spline_eval(xs, ys, M, x)
+    T = promote_type(eltype(xs), eltype(ys), typeof(x))
+    (x <= xs[1] || x >= xs[end]) && return zero(T)
+    i = searchsortedlast(xs, x)
+    i = clamp(i, 1, length(xs) - 1)
+    h = xs[i+1] - xs[i]
+    t1 = xs[i+1] - x; t2 = x - xs[i]
+    M[i] * t1^3 / (6h) + M[i+1] * t2^3 / (6h) +
+    (ys[i] - M[i] * h^2 / 6) * t1 / h + (ys[i+1] - M[i+1] * h^2 / 6) * t2 / h
+end
+
+"""Knots and spline coefficients of wall k's cut-out depth profile d(x) ≥ 0."""
+function wall_spline(s::DesignSpec, p::AbstractVector{T}, k) where {T}
+    K = s.ncp
+    o = wall_offset(s, k)
+    xa, xb = p[o+1], p[o+2]
+    w = @view p[o+3:o+3+K]
+    d = @view p[o+4+K:o+3+2K]
+    gaps = exp.(w)
+    t = cumsum(gaps) ./ sum(gaps)        # t[K+1] == 1
+    λ = 0.3                              # blend with uniform knots: spacing ≥ λ·(xb−xa)/(K+1)
+    t = (1 - λ) .* t .+ λ .* ((1:K+1) ./ (K + 1))
+    xs = Vector{T}(undef, K + 2); ys = Vector{T}(undef, K + 2)
+    xs[1] = xa; ys[1] = zero(T)
+    for i in 1:K
+        xs[i+1] = xa + (xb - xa) * t[i]; ys[i+1] = d[i]
+    end
+    xs[K+2] = xb; ys[K+2] = zero(T)
+    M = natural_spline_coeffs(xs, ys)
+    xs, ys, M
+end
+
+"""Obstacle radius r(θ) = R0 + Σ aₙ cos nθ + bₙ sin nθ, floored at rmin."""
+function obstacle_radius(s::DesignSpec, p, θ)
+    N = s.nharm
+    r = p[3]
+    for n in 1:N
+        r += p[3+n] * cos(n * θ) + p[3+N+n] * sin(n * θ)
+    end
+    smoothfloor(r, s.rmin)
+end
+
+"""
+    geom_density(s, p, xc, yc) -> χ_geom
+
+Cell densities (1 = solid) of the parametrized geometry: union of the Fourier
+obstacle and the two wall bands minus their spline cut-outs. ForwardDiff-safe in `p`.
+"""
+function geom_density(s::DesignSpec, p::AbstractVector{T}, xc, yc) where {T}
+    hx, hy = hcell(s)
+    ε = s.eps_cells * sqrt(hx * hy)
+    dmax = s.margin - 2hy
+    x0, y0 = p[1], p[2]
+    top = wall_spline(s, p, 1)
+    bot = wall_spline(s, p, 2)
+    χ = Vector{T}(undef, length(xc))
+    @inbounds for c in eachindex(xc)
+        x, y = xc[c], yc[c]
+        dx, dy = x - x0, y - y0
+        ρ2 = dx * dx + dy * dy
+        if ρ2 == 0                      # centre cell: solid, and atan/sqrt have NaN partials there
+            χ[c] = one(T); continue
+        end
+        θ = atan(dy, dx)
+        ρ = sqrt(ρ2)
+        r = obstacle_radius(s, p, θ)
+        Hobs = heaviside(r - ρ, ε)
+        dtop = clamp(spline_eval(top..., x), zero(T), T(dmax))
+        dbot = clamp(spline_eval(bot..., x), zero(T), T(dmax))
+        Htop = heaviside(y - (s.W / 2 + dtop), ε)
+        Hbot = heaviside(-y - (s.W / 2 + dbot), ε)
+        χ[c] = 1 - (1 - Hobs) * (1 - Htop) * (1 - Hbot)
+    end
+    χ
+end
+
+"""Union of the geometry density and the (filtered) pixel density."""
+total_density(χgeom, χpix) = 1 .- (1 .- χgeom) .* (1 .- χpix)
+
+# Brinkman interpolation (Borrvall–Petersson), χ = solid fraction.
+brinkman(χ, αmax, q) = αmax * q * χ / (1 - χ + q)
+brinkman_prime(χ, αmax, q) = αmax * q * (1 + q) / (1 - χ + q)^2
+
+"""Conic density filter as a sparse matrix on the (nx, ny) cell grid (rows sum to 1)."""
+function density_filter(s::DesignSpec)
+    nx, ny = s.n
+    hx, hy = hcell(s)
+    R = s.filter_cells * sqrt(hx * hy)
+    kx = ceil(Int, R / hx); ky = ceil(Int, R / hy)
+    I = Int[]; J = Int[]; V = Float64[]
+    idx(i, j) = i + (j - 1) * nx
+    for j in 1:ny, i in 1:nx
+        wsum = 0.0
+        row = Tuple{Int,Float64}[]
+        for dj in -ky:ky, di in -kx:kx
+            ii, jj = i + di, j + dj
+            (1 <= ii <= nx && 1 <= jj <= ny) || continue
+            w = R - sqrt((di * hx)^2 + (dj * hy)^2)
+            w > 0 || continue
+            push!(row, (idx(ii, jj), w)); wsum += w
+        end
+        for (col, w) in row
+            push!(I, idx(i, j)); push!(J, col); push!(V, w / wsum)
+        end
+    end
+    sparse(I, J, V, nx * ny, nx * ny)
+end
+
+# ------------------------------------------------------------------ evaluation
+
+struct DesignCache
+    s::DesignSpec
+    model
+    Ω
+    dΩ
+    xc::Vector{Float64}
+    yc::Vector{Float64}
+    area::Vector{Float64}
+    F::SparseMatrixCSC{Float64,Int}
+    mask::BitVector
+    I::Float64
+    γ::Float64
+end
+
+function DesignCache(s::DesignSpec)
+    model = channel_model(s)
+    Ω = Triangulation(model)
+    dΩ = Measure(Ω, 4)
+    xc, yc = cell_centers(model)
+    nx, ny = s.n
+    hx, hy = hcell(s)
+    # sanity: cell ordering is x-fastest and matches reshape(v, nx, ny)
+    @assert abs(xc[2] - xc[1] - hx) < 1e-12 "cell ordering is not x-fastest"
+    @assert abs(xc[1+nx] - xc[1]) < 1e-12 && abs(yc[1+nx] - yc[1] - hy) < 1e-12
+    area = collect(Gridap.CellData.get_array(∫(1.0) * dΩ))
+    F = density_filter(s)
+    mask = BitVector((xc .>= s.design_x[1]) .& (xc .<= s.design_x[2]))
+    I = s.Re * s.ν * s.W          # Re = (I/W)·W/ν
+    γ = s.ν / s.Da
+    DesignCache(s, model, Ω, dΩ, xc, yc, area, F, mask, I, γ)
+end
+
+"""One current-biased solve with density χ; returns the solve result (retrying from zero if the warm start fails)."""
+function solve_density(c::DesignCache, χ, source, drain, x0; ftol=1e-10)
+    s = c.s
+    α = CellField(brinkman.(χ, s.alpha_max, s.q), c.Ω)
+    kw = (; I=c.I, γ=c.γ, source, drain, ν=s.ν, alpha=α, width=s.W, ftol)
+    # Gridap raises on Newton non-convergence, so a failed warm start is caught and retried cold.
+    r = try
+        solve_incompressible(c.model; kw..., x0)
+    catch err
+        (err isa ErrorException && occursin("did not converge", err.msg)) || rethrow()
+        nothing
+    end
+    if r === nothing || !(r.resnorm < 1e-7)
+        r = solve_incompressible(c.model; kw..., x0=nothing, iterations=60)
+        r.resnorm < 1e-7 || error("Newton did not converge: residual $(r.resnorm)")
+    end
+    r
+end
+
+"""dΔp/dχ_c by the discrete adjoint: −∫_c α'(χ) ψ_u·u, with Kᵀψ = e_λ."""
+function adjoint_sensitivity(c::DesignCache, χ, r)
+    s = c.s
+    K = Gridap.Algebra.jacobian(r.op, r.xh)
+    x = get_free_dof_values(r.xh)
+    @assert abs(x[end] - r.params.delta_p) < 1e-10 "multiplier is not the last free DOF"
+    e = zeros(length(x)); e[end] = 1.0
+    # The Jacobian is badly conditioned (Brinkman contrast ⇒ UMFPACK pivot growth ~1e13 at
+    # sharp interfaces); a single LU solve of Kᵀψ=e can carry O(1) residual and a wrong
+    # gradient. Iteratively refine with the same factorization until the residual is tiny.
+    Kt = sparse(transpose(K))
+    Ft = lu(Kt)
+    ψ = Ft \ e
+    res = e - Kt * ψ
+    for it in 1:40
+        norm(res) < 1e-11 && break
+        ψ += Ft \ res
+        res = e - Kt * ψ
+    end
+    norm(res) < 1e-9 || error("adjoint solve did not refine: ‖Kᵀψ−e‖ = $(norm(res))")
+    ψh = FEFunction(r.X, ψ)
+    ψu = ψh[1]
+    dα = CellField(brinkman_prime.(χ, s.alpha_max, s.q), c.Ω)
+    -collect(Gridap.CellData.get_array(∫(dα * (ψu ⋅ r.uh)) * c.dΩ))
+end
+
+cell_speed(c::DesignCache, uh) = sqrt.(max.(collect(Gridap.CellData.get_array(∫(uh ⋅ uh) * c.dΩ)) ./ c.area, 0.0))
+
+"""
+    evaluate_design(c, p, ρ; β, βv, warm) -> (; J, gp, gρ, info, fields)
+
+Objective J = log Δp_fwd − log Δp_rev + β⟨χ_pix(1−χ_pix)⟩ + βv⟨χ_pix⟩ and its
+gradient w.r.t. the shape vector `p` and the raw pixel field `ρ`.
+`warm` is a 2-vector of previous solutions (or nothing) used to warm-start Newton.
+"""
+function evaluate_design(c::DesignCache, p, ρ; β=0.0, βv=0.0, warm=Any[nothing, nothing],
+                         need_grad=true, ftol=1e-10, βR=0.0, dp_budget=Inf)
+    s = c.s
+    χgeom = geom_density(s, p, c.xc, c.yc)
+    ρm = ρ .* c.mask
+    ρf = c.F * ρm
+    # filter → normalized tanh projection: exactly 0 at ρf=0 and 1 at ρf=1
+    # (an un-normalized tanh leaves a baseline χpix(0)=H(−½)≈0.007, i.e. a uniform drag
+    #  α≈3 ≫ γ over the whole fluid — this was the 30× spurious Δp of the first run)
+    η = s.proj_eta
+    Hlo, Hhi = heaviside(-0.5, η), heaviside(0.5, η)
+    χpix = (heaviside.(ρf .- 0.5, η) .- Hlo) ./ (Hhi - Hlo)
+    dχpix = (1 .- tanh.((ρf .- 0.5) ./ η) .^ 2) ./ (2η) ./ (Hhi - Hlo)
+    χ = total_density(χgeom, χpix)
+    Ad = sum(c.area[c.mask])
+
+    rf = solve_density(c, χ, "left", "right", warm[1]; ftol)
+    rr = solve_density(c, χ, "right", "left", warm[2]; ftol)
+    warm[1] = rf.xh; warm[2] = rr.xh
+    Δpf, Δpr = rf.params.delta_p, rr.params.delta_p
+    (Δpf > 0 && Δpr > 0) || error("non-positive pressure drop: fwd=$Δpf rev=$Δpr")
+
+    # binarity penalty on the FILTERED field ρf (pre-projection): a projected field is ≈0 for
+    # ρf<0.5, so a penalty on it would never see a faint "haze" of 1-10% densities, which the
+    # Brinkman interpolation nevertheless turns into a drag 10-100× γ.
+    Pbin = sum(c.area .* ρf .* (1 .- ρf)) / Ad
+    Pvol = sum(c.area .* χpix) / Ad
+    # forward-resistance budget: quadratic hinge on log(Δp_fwd / dp_budget) (0 when Δp_fwd ≤ budget)
+    hR = max(0.0, log(Δpf) - log(dp_budget))
+    J = log(Δpf) - log(Δpr) + β * Pbin + βv * Pvol + βR * hR^2
+
+    gp = zeros(length(p)); gρ = zeros(length(ρ))
+    if need_grad
+        gf = adjoint_sensitivity(c, χ, rf)
+        gr = adjoint_sensitivity(c, χ, rr)
+        gχ = (1 + 2βR * hR) .* gf ./ Δpf .- gr ./ Δpr
+        gpixf = (1 .- χgeom) .* gχ .+ βv .* c.area ./ Ad
+        gρ = transpose(c.F) * (gpixf .* dχpix .+ β .* c.area .* (1 .- 2ρf) ./ Ad)
+        gρ[.!c.mask] .= 0.0
+        wg = gχ .* (1 .- χpix)
+        gp = ForwardDiff.gradient(pp -> dot(wg, geom_density(s, pp, c.xc, c.yc)), p)
+    end
+
+    gray = sum(c.area .* (χ .* (1 .- χ) .> 0.09)) / sum(c.area)   # fraction of cells with 0.1<χ<0.9
+    info = (; Δpf, Δpr, Di=Δpr / Δpf, Pbin, Pvol, gray, hR,
+            resf=rf.resnorm, resr=rr.resnorm,
+            massf=(rf.params.source_current, rf.params.drain_current),
+            massr=(rr.params.source_current, rr.params.drain_current))
+    fields = (; χ, χgeom, χpix, jf=cell_speed(c, rf.uh), jr=cell_speed(c, rr.uh))
+    (; J, gp, gρ, info, fields)
+end
+
+# ------------------------------------------------------------------ plotting
+
+"""Three-panel figure: density χ, |j| forward, |j| reverse (χ=0.5 contour overlaid)."""
+function plot_design(c::DesignCache, fields, info; title="")
+    s = c.s
+    nx, ny = s.n
+    xs = range(c.xc[1], c.xc[nx]; length=nx)
+    ys = range(c.yc[1], c.yc[1+(ny-1)*nx]; length=ny)
+    g(v) = reshape(v, nx, ny)
+    χ = g(fields.χ)
+    fig = Figure(size=(1000, 1150))
+    Label(fig[0, 1:2], title, fontsize=16, tellwidth=false)
+    ax1 = Axis(fig[1, 1], aspect=DataAspect(), title="density χ (1 = solid)")
+    hm1 = heatmap!(ax1, xs, ys, χ; colormap=:grays, colorrange=(0, 1))
+    Colorbar(fig[1, 2], hm1)
+    jmax = max(maximum(fields.jf), maximum(fields.jr))
+    for (row, (jv, lab, dp)) in enumerate(((fields.jf, "|j|  left→right", info.Δpf),
+                                            (fields.jr, "|j|  right→left", info.Δpr)))
+        ax = Axis(fig[row+1, 1], aspect=DataAspect(),
+                  title="$lab   Δp = $(round(dp; sigdigits=5))")
+        hm = heatmap!(ax, xs, ys, g(jv); colormap=:viridis, colorrange=(0, jmax))
+        contour!(ax, xs, ys, χ; levels=[0.5], color=:white, linewidth=1.2)
+        Colorbar(fig[row+1, 2], hm)
+    end
+    fig
+end
+
+# ------------------------------------------------------------------ Adam
+
+mutable struct AdamState
+    m::Vector{Float64}
+    v::Vector{Float64}
+    t::Int
+    lr::Float64
+    β1::Float64
+    β2::Float64
+    ϵ::Float64
+end
+AdamState(n, lr; β1=0.9, β2=0.999, ϵ=1e-8) = AdamState(zeros(n), zeros(n), 0, lr, β1, β2, ϵ)
+
+function adam_step!(x, g, st::AdamState; scale=1.0)
+    st.t += 1
+    @. st.m = st.β1 * st.m + (1 - st.β1) * g
+    @. st.v = st.β2 * st.v + (1 - st.β2) * g^2
+    bc1 = 1 - st.β1^st.t; bc2 = 1 - st.β2^st.t
+    @. x -= st.lr * scale * (st.m / bc1) / (sqrt(st.v / bc2) + st.ϵ)
+    x
+end
+
+"""Per-parameter Adam step scale: Fourier coefficient n moves at 1/n of the base rate, so
+mesh-scale harmonics cannot run to their bounds in a few steps."""
+function shape_lr_scale(s::DesignSpec)
+    sc = ones(nshape(s))
+    for n in 1:s.nharm
+        sc[3+n] = sc[3+s.nharm+n] = 1 / n
+    end
+    sc
+end
+
+"""
+    adam_optimize!(c, p, ρ; iters, lr_p, lr_ρ, β, βv, pixels_from, outdir, plot_every, tag)
+
+Projected Adam on (p, ρ). `β` may be a number or a function of the iteration
+(continuation). Pixels are frozen (ρ gradient ignored) before iteration
+`pixels_from`. Writes `history.csv`, per-iteration `state_####.jld2` and
+`frame_####.png` to `outdir`. Returns the history matrix.
+"""
+function adam_optimize!(c::DesignCache, p, ρ; iters=100, lr_p=0.004, lr_ρ=0.05,
+                        β=0.0, βv=0.0, pixels_from=1, outdir="out/design",
+                        plot_every=1, tag="", start_iter=1, warm=Any[nothing, nothing],
+                        harmonic_scaling=true, βR=0.0, dp_budget=Inf, adam_state=nothing)
+    s = c.s
+    mkpath(outdir)
+    lo, hi = shape_bounds(s)
+    project_shape!(p, s, lo, hi)
+    ρ .= clamp.(ρ, 0, 1)
+    ap = AdamState(length(p), lr_p)
+    aρ = AdamState(length(ρ), lr_ρ)
+    if adam_state !== nothing            # carry Adam's moments across a resume (no restart jolt)
+        ap.m .= adam_state.pm; ap.v .= adam_state.pv; ap.t = adam_state.t
+        aρ.m .= adam_state.ρm; aρ.v .= adam_state.ρv; aρ.t = adam_state.t
+    end
+    lr_scale = harmonic_scaling ? shape_lr_scale(s) : 1.0
+    βf = β isa Number ? (_ -> β) : β
+    hist = Float64[]
+    histfile = joinpath(outdir, "history.csv")
+    isfile(histfile) || open(histfile, "w") do io
+        println(io, "iter,J,dp_fwd,dp_rev,Di,Pbin,Pvol,gray,beta,gnorm_p,gnorm_rho,seconds")
+    end
+    for it in start_iter:start_iter+iters-1
+        t0 = time()
+        βi = βf(it)
+        ev = evaluate_design(c, p, ρ; β=βi, βv, warm, βR, dp_budget)
+        it < pixels_from && (ev.gρ .= 0.0)
+        dt = time() - t0
+        line = (it, ev.J, ev.info.Δpf, ev.info.Δpr, ev.info.Di, ev.info.Pbin, ev.info.Pvol,
+                ev.info.gray, βi, norm(ev.gp), norm(ev.gρ), dt)
+        open(histfile, "a") do io
+            println(io, join(line, ","))
+        end
+        println("[$tag it=$it] J=$(round(ev.J; sigdigits=6))  Di=$(round(ev.info.Di; sigdigits=6))  " *
+                "Δp=($(round(ev.info.Δpf; sigdigits=5)), $(round(ev.info.Δpr; sigdigits=5)))  " *
+                "gray=$(round(ev.info.gray; sigdigits=3)) β=$βi |gp|=$(round(norm(ev.gp); sigdigits=3)) " *
+                "|gρ|=$(round(norm(ev.gρ); sigdigits=3)) res=($(round(ev.info.resf; sigdigits=2)),$(round(ev.info.resr; sigdigits=2))) $(round(dt; digits=1))s")
+        flush(stdout)
+        jldsave(joinpath(outdir, @sprintf("state_%04d.jld2", it)); p=copy(p), ρ=copy(ρ), J=ev.J, info=ev.info, spec=s,
+                adam=(; pm=copy(ap.m), pv=copy(ap.v), ρm=copy(aρ.m), ρv=copy(aρ.v), t=ap.t))
+        if plot_every > 0 && (it % plot_every == 0 || it == start_iter)
+            fig = plot_design(c, ev.fields, ev.info;
+                              title="$tag  iter $it   J=$(round(ev.J; sigdigits=5))   Di=Δp_rev/Δp_fwd=$(round(ev.info.Di; sigdigits=5))   Re=$(s.Re) Da=$(s.Da)")
+            save(joinpath(outdir, @sprintf("frame_%04d.png", it)), fig)
+        end
+        append!(hist, collect(Float64, line))
+        # step
+        adam_step!(p, ev.gp, ap; scale=lr_scale)
+        project_shape!(p, s, lo, hi)
+        if it >= pixels_from
+            adam_step!(ρ, ev.gρ, aρ)
+            ρ .= clamp.(ρ, 0, 1)
+            ρ[.!c.mask] .= 0.0
+        end
+    end
+    reshape(hist, 12, :)'
+end
