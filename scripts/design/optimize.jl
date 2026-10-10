@@ -1,0 +1,49 @@
+# Projected-Adam shape + topology optimization of diodicity.
+#   julia --project scripts/design/optimize.jl <tag> [key=value ...]
+# keys: nx ny nharm Re Da iters lr_p lr_rho pixels_from beta0 beta1 betav resume=<state.jld2> plot_every
+using ElectronHydro, JLD2, Printf, LinearAlgebra
+
+args = Dict{String,String}()
+tag = length(ARGS) >= 1 ? ARGS[1] : "run"
+for a in ARGS[2:end]
+    k, v = split(a, "=", limit=2); args[String(k)] = String(v)
+end
+getf(k, d) = parse(Float64, get(args, k, string(d)))
+geti(k, d) = parse(Int, get(args, k, string(d)))
+
+s = DesignSpec(n=(geti("nx", 120), geti("ny", 60)), nharm=geti("nharm", 12),
+               Re=getf("Re", 50.0), Da=getf("Da", 1.0))
+c = DesignCache(s)
+outdir = joinpath("out", tag)
+println("spec: ", s); println("cells=$(length(c.xc)) h=$(ElectronHydro.hcell(s)) nshape=$(ElectronHydro.nshape(s)) I=$(c.I) γ=$(c.γ)")
+
+p = default_shape(s)
+ρ = zeros(length(c.xc))
+start = 1
+adam_state = nothing
+if haskey(args, "resume")
+    st = load(args["resume"])
+    p .= st["p"]; ρ .= st["ρ"]
+    haskey(st, "adam") && (adam_state = st["adam"]; println("Adam moments restored (t=$(adam_state.t))"))
+    start = parse(Int, match(r"state_(\d+)", args["resume"]).captures[1]) + 1
+    println("resumed from $(args["resume"]) at iteration $start")
+elseif haskey(args, "init")
+    st = load(args["init"])         # take a shape from another run (e.g. coarse → fine), restart Adam
+    p .= st["p"]
+    length(st["ρ"]) == length(ρ) && (ρ .= st["ρ"])
+    println("initialised from $(args["init"])")
+end
+
+iters = geti("iters", 60)
+β0, β1 = getf("beta0", 0.0), getf("beta1", 2.0)
+pixels_from = geti("pixels_from", 1)
+# binarity continuation: β ramps linearly from β0 to β1 over the pixel phase
+βsched(it) = it < pixels_from ? 0.0 : β0 + (β1 - β0) * clamp((it - pixels_from) / max(iters - 1, 1), 0, 1)
+
+hist = adam_optimize!(c, p, ρ; iters, lr_p=getf("lr_p", 0.004), lr_ρ=getf("lr_rho", 0.05),
+                      β=βsched, βv=getf("betav", 0.05), pixels_from, outdir,
+                      plot_every=geti("plot_every", 1), tag, start_iter=start,
+                      βR=getf("betaR", 0.0), dp_budget=getf("dp_budget", Inf),
+                      harmonic_scaling=geti("harmonic_scaling", 1) == 1, adam_state)
+println("done. best J=$(minimum(hist[:, 2])) at iter $(Int(hist[argmin(hist[:, 2]), 1]))")
+flush(stdout)
