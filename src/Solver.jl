@@ -144,7 +144,9 @@ resistance `R_nominal = Δp/I` both fall out of the one Newton solve. Because `I
 was fixed from the target `Re`, the gauged `Re` comes back exact.
 """
 function solve_incompressible(model; I, γ, source, drain, probe_source=nothing,
-                              probe_drain=nothing, L_re=1, ν=0.01, x0=nothing)
+                              probe_drain=nothing, L_re=1, ν=0.01, x0=nothing,
+                              alpha=nothing, walls="walls", ftol=1e-10, iterations=30,
+                              width=nothing)
     # FEM spaces: Taylor–Hood (P2/P1) for velocity–pressure, so pressure is one
     # polynomial order below velocity, which seems to be a standard trick for
     # stability. No-slip on the walls; the source/drain faces are left free
@@ -152,7 +154,7 @@ function solve_incompressible(model; I, γ, source, drain, probe_source=nothing,
     order = 2
     reffe_u = ReferenceFE(lagrangian, VectorValue{2,Float64}, order)
     reffe_p = ReferenceFE(lagrangian, Float64, order - 1)
-    V = TestFESpace(model, reffe_u; conformity=:H1, dirichlet_tags=["walls"])
+    V = TestFESpace(model, reffe_u; conformity=:H1, dirichlet_tags=[walls])
     U = TrialFESpace(V, [VectorValue(0.0, 0.0)])
     Q = TestFESpace(model, reffe_p; conformity=:H1)
     # one global scalar unknown lagrange multiplier (pressure)
@@ -182,14 +184,18 @@ function solve_incompressible(model; I, γ, source, drain, probe_source=nothing,
     # pressure on the source face (`∫ λ (v·n)`), and its own equation enforces the
     # flux constraint `∫_source u·n = −I`, written as `∫ μ (u·n) + ∫ μ (I/Ls) = 0`
     # (the second integral evaluates to μ·I since λ,μ are constant over the face).
+    # Optional spatially varying Brinkman drag `alpha(x)·u` (design/topology
+    # optimization: a cell-wise density projected to a drag). `alpha === nothing`
+    # reproduces the plain channel solve exactly.
+    drag = alpha === nothing ? γ : (alpha + γ)
     res((u, p, λ), (v, q, μ)) =
         ∫(ν * ∇(v) ⊙ ∇(u) - (∇ ⋅ v) * p + q * (∇ ⋅ u) +
-          γ * (v ⋅ u) + v ⊙ conv(u, ∇(u))) * dΩ +
+          drag * (v ⋅ u) + v ⊙ conv(u, ∇(u))) * dΩ +
         ∫(λ * (v ⋅ ns)) * dΓs +
         ∫(μ * (u ⋅ ns) + μ * (I / Ls)) * dΓs
     jac((u, p, λ), (du, dp, dλ), (v, q, μ)) =
         ∫(ν * ∇(v) ⊙ ∇(du) - (∇ ⋅ v) * dp + q * (∇ ⋅ du) +
-          γ * (v ⋅ du) + v ⊙ dconv(du, ∇(du), u, ∇(u))) * dΩ +
+          drag * (v ⋅ du) + v ⊙ dconv(du, ∇(du), u, ∇(u))) * dΩ +
         ∫(dλ * (v ⋅ ns)) * dΓs +
         ∫(μ * (du ⋅ ns)) * dΓs
 
@@ -197,7 +203,7 @@ function solve_incompressible(model; I, γ, source, drain, probe_source=nothing,
 
     # Newton with a backtracking line search; trace kept silent.
     nls = NLSolver(show_trace=false, method=:newton, linesearch=BackTracking(),
-                   ftol=1e-10, iterations=30)
+                   ftol=ftol, iterations=iterations)
     solver = FESolver(nls)
 
     xh0 = x0 === nothing ? zero(X) : FEFunction(X, get_free_dof_values(x0))
@@ -216,7 +222,8 @@ function solve_incompressible(model; I, γ, source, drain, probe_source=nothing,
     # Diagnostic Reynolds number of the converged field: invert
     # drift_velocity = Re·ν/L_re with the drain-gauged mean speed. Since I was set
     # from the target Re, this comes back exact.
-    drain_width = boundary_length(model, drain)
+    # `width` overrides the mesh-measured face length (e.g. when the face includes solid margins)
+    drain_width = width === nothing ? boundary_length(model, drain) : width
     u_char = drain_current / drain_width
     Re = u_char * L_re / ν
     Da = ν / γ
@@ -232,5 +239,8 @@ function solve_incompressible(model; I, γ, source, drain, probe_source=nothing,
                   source_current, drain_current, drain_width,
                   R_nominal, R_measured, dp_measured)
 
-    (; model, uh, ph, params=params_out, xh)
+    # `op`, `X`, `dΩ` are returned so an adjoint solve can reuse the exact
+    # discrete operator (see src/Design.jl); `resnorm` is the converged residual.
+    resnorm = norm(Gridap.Algebra.residual(op, xh))
+    (; model, uh, ph, params=params_out, xh, op, X, Y, dΩ, resnorm)
 end
