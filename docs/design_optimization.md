@@ -118,5 +118,7 @@ enters as a jet through the constriction and is thrown along the lower wall into
 
 The narrow leads add a reciprocal series resistance: a straight channel of lead width over the whole
 box gives Δp = 10.16, i.e. ≈ 5.1 for the two 1-unit leads. Net of that, the chamber proper goes from
-≈ 3.7 (fwd) to ≈ 4.6 (rev), **Di_chamber ≈ 1.24**. Not converged (gains ≈ 0.003/step at the end);
+≈ 3.7 (fwd) to ≈ 4.6 (rev), **Di_chamber ≈ 1.24**. Mesh check: on a 1.25× finer grid (200×100) the device gives
+Δp 7.79 / 8.65, Di = 1.111 (+0.9 %); the absolute drops fall ≈ 12 % because the 12-cell-wide leads are
+under-resolved on the coarse grid, but the ratio is robust. Not converged (gains ≈ 0.003/step at the end);
 next: longer run, offset inlet/outlet, and a budget defined on the chamber drop rather than the total.
