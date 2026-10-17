@@ -27,9 +27,7 @@ save(replace(ARGS[1], ".jld2" => "_binarized.png"), fig)
 # (d) Re sweep on the coarse mesh, binarized design
 println("--- Re sweep (binarized design, mesh $(s0.n)):")
 for Re in (5.0, 20.0, 40.0, 60.0, 80.0, 100.0)
-    sr = DesignSpec(; L=s0.L, W=s0.W, margin=s0.margin, n=s0.n, nharm=s0.nharm, ncp=s0.ncp, Re, Da=s0.Da,
-                     ν=s0.ν, alpha_max=s0.alpha_max, q=s0.q, eps_cells=s0.eps_cells, filter_cells=s0.filter_cells,
-                     design_x=s0.design_x, rmin=s0.rmin, proj_eta=s0.proj_eta)
+    sr = ElectronHydro.with(s0; Re)
     try
         run(sr, p, ρb; label=@sprintf("    Re=%5.1f", Re))
     catch err
@@ -40,9 +38,7 @@ end
 # finer mesh (1.5× in each direction): pixels resampled by nearest cell
 FF = parse(Float64, get(ENV, "FINE", "1.25"))
 nf = (round(Int, FF * s0.n[1]), round(Int, FF * s0.n[2]))
-sf = DesignSpec(; L=s0.L, W=s0.W, margin=s0.margin, n=nf, nharm=s0.nharm, ncp=s0.ncp, Re=s0.Re, Da=s0.Da,
-                 ν=s0.ν, alpha_max=s0.alpha_max, q=s0.q, eps_cells=s0.eps_cells, filter_cells=s0.filter_cells,
-                 design_x=s0.design_x, rmin=s0.rmin, proj_eta=s0.proj_eta)
+sf = ElectronHydro.with(s0; n=nf)
 cf = DesignCache(sf)
 hx, hy = ElectronHydro.hcell(s0)
 nx, ny = s0.n
