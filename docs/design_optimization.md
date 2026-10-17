@@ -93,3 +93,30 @@ julia --project scripts/design/verify_final.jl out/mytag/state_0090.jld2
 - The 53 shape parameters are what the 0.025 mesh can resolve; more harmonics need a finer mesh.
 - Higher-order coefficients (f₂, f₃ of ΔV(I)) can be read off the Re sweep or by the perturbation
   cascade used in the FermiSea project.
+
+## Geometry v2: chamber with B-spline walls (2026-10-17)
+
+Following the mentor's suggestion, `src/Chamber.jl` replaces the tight channel with a wide chamber
+fed by narrow leads (lead width 0.3, box 4×2, chamber nominally x∈[1,3], y∈±0.7). The upper and
+lower chamber walls are clamped uniform cubic B-splines (10 free control points each in (x,y),
+endpoints pinned at the lead lips), so left/right/top/bottom all move and may overhang; the fluid
+region is the closed polygon they enclose, projected to densities through a signed distance; the
+Fourier obstacle is unioned in. 59 parameters, no pixels (and hence no gray-cell gap). A
+pool-adjacent-violators projection keeps each wall's control-point x's ordered so a wall cannot fold
+into a zero-thickness fin. Gradient check (`check_grad_chamber.jl`): adjoint vs FD ≤ 2·10⁻⁴ on
+every parameter, Stokes reciprocity 10⁻⁸.
+
+Run `out/chamber1` (Re = 80 on the lead, forward-Δp budget = 1.5 × initial = 9.6, Adam step 0.012,
+60 iterations): Di 1.0006 → **1.101** (Δp 8.82 / 9.70). The optimizer turned the rectangle into a
+bulbous diffuser whose upper wall and obstacle fused into a sharp constriction just before the
+outlet, with a large pocket below it: forward flow spreads and is squeezed out cleanly; reverse flow
+enters as a jet through the constriction and is thrown along the lower wall into the pocket.
+
+| Re | 5 | 20 | 40 | 60 | 80 | 100 |
+|---|---|---|---|---|---|---|
+| Di (whole device) | 1.0001 | 1.002 | 1.019 | 1.058 | 1.101 | 1.135 |
+
+The narrow leads add a reciprocal series resistance: a straight channel of lead width over the whole
+box gives Δp = 10.16, i.e. ≈ 5.1 for the two 1-unit leads. Net of that, the chamber proper goes from
+≈ 3.7 (fwd) to ≈ 4.6 (rev), **Di_chamber ≈ 1.24**. Not converged (gains ≈ 0.003/step at the end);
+next: longer run, offset inlet/outlet, and a budget defined on the chamber drop rather than the total.
