@@ -11,7 +11,10 @@ end
 getf(k, d) = parse(Float64, get(args, k, string(d)))
 geti(k, d) = parse(Int, get(args, k, string(d)))
 
-s = DesignSpec(n=(geti("nx", 120), geti("ny", 60)), nharm=geti("nharm", 12),
+s = get(args, "geom", "channel") == "chamber" ?
+    ChamberSpec(n=(geti("nx", 160), geti("ny", 80)), nharm=geti("nharm", 8), ncp=geti("ncp", 10),
+                Re=getf("Re", 80.0), Da=getf("Da", 1.0)) :
+    DesignSpec(n=(geti("nx", 120), geti("ny", 60)), nharm=geti("nharm", 12),
                Re=getf("Re", 50.0), Da=getf("Da", 1.0))
 c = DesignCache(s)
 outdir = joinpath("out", tag)
