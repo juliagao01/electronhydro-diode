@@ -38,11 +38,12 @@ using Printf
 
 export build_model, solve, solve_at, solve_incompressible, pressure_drop
 export plot_current_magnitude, plot_streamlines
-export channel_model, DesignSpec, DesignCache, default_shape, shape_bounds, geom_density, total_density,
+export channel_model, DesignSpec, ChamberSpec, DesignCache, default_shape, shape_bounds, geom_density, total_density,
        density_filter, evaluate_design, adam_optimize!, plot_design, cell_centers
 
 include("Solver.jl")
 include("Plotting.jl")
 include("Design.jl")
+include("Chamber.jl")
 
 end

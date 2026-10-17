@@ -13,7 +13,9 @@
 
 # ------------------------------------------------------------------ spec
 
-Base.@kwdef struct DesignSpec
+abstract type AbstractDesignSpec end
+
+Base.@kwdef struct DesignSpec <: AbstractDesignSpec
     L::Float64 = 4.0            # channel length (x ∈ [0, L]); left/right faces are the contacts
     W::Float64 = 1.0            # nominal channel width between the nominal walls
     margin::Float64 = 0.25      # solid band beyond each nominal wall, where cut-outs are carved
@@ -32,8 +34,14 @@ Base.@kwdef struct DesignSpec
     rmin::Float64 = 0.03        # floor on the obstacle radius
 end
 
-Htot(s::DesignSpec) = s.W + 2s.margin
-hcell(s::DesignSpec) = (s.L / s.n[1], Htot(s) / s.n[2])
+"""Copy of a @kwdef spec with some fields replaced, e.g. `with(s; n=(200,75), Re=40.0)`."""
+function with(s::AbstractDesignSpec; kw...)
+    T = typeof(s)
+    T(; (f => get(kw, f, getfield(s, f)) for f in fieldnames(T))...)
+end
+
+Htot(s::AbstractDesignSpec) = s.W + 2s.margin
+hcell(s::AbstractDesignSpec) = (s.L / s.n[1], Htot(s) / s.n[2])
 nshape(s::DesignSpec) = 3 + 2s.nharm + 2 * (3 + 2s.ncp)
 wall_offset(s::DesignSpec, k) = 3 + 2s.nharm + (k - 1) * (3 + 2s.ncp)
 
@@ -104,7 +112,7 @@ end
 Cartesian pixel grid on [0,L]×[−Htot/2, Htot/2], tagged "walls" (top, bottom and
 the four corners: no-slip), "left" and "right" (the contacts, left free).
 """
-function channel_model(s::DesignSpec)
+function channel_model(s::AbstractDesignSpec)
     H = Htot(s)
     model = CartesianDiscreteModel((0.0, s.L, -H / 2, H / 2), s.n)
     labels = get_face_labeling(model)
@@ -192,7 +200,7 @@ function wall_spline(s::DesignSpec, p::AbstractVector{T}, k) where {T}
 end
 
 """Obstacle radius r(θ) = R0 + Σ aₙ cos nθ + bₙ sin nθ, floored at rmin."""
-function obstacle_radius(s::DesignSpec, p, θ)
+function obstacle_radius(s::AbstractDesignSpec, p, θ)
     N = s.nharm
     r = p[3]
     for n in 1:N
@@ -243,7 +251,7 @@ brinkman(χ, αmax, q) = αmax * q * χ / (1 - χ + q)
 brinkman_prime(χ, αmax, q) = αmax * q * (1 + q) / (1 - χ + q)^2
 
 """Conic density filter as a sparse matrix on the (nx, ny) cell grid (rows sum to 1)."""
-function density_filter(s::DesignSpec)
+function density_filter(s::AbstractDesignSpec)
     nx, ny = s.n
     hx, hy = hcell(s)
     R = s.filter_cells * sqrt(hx * hy)
@@ -270,7 +278,7 @@ end
 # ------------------------------------------------------------------ evaluation
 
 struct DesignCache
-    s::DesignSpec
+    s::AbstractDesignSpec
     model
     Ω
     dΩ
@@ -283,7 +291,7 @@ struct DesignCache
     γ::Float64
 end
 
-function DesignCache(s::DesignSpec)
+function DesignCache(s::AbstractDesignSpec)
     model = channel_model(s)
     Ω = Triangulation(model)
     dΩ = Measure(Ω, 4)
@@ -458,7 +466,7 @@ end
 
 """Per-parameter Adam step scale: Fourier coefficient n moves at 1/n of the base rate, so
 mesh-scale harmonics cannot run to their bounds in a few steps."""
-function shape_lr_scale(s::DesignSpec)
+function shape_lr_scale(s::AbstractDesignSpec)
     sc = ones(nshape(s))
     for n in 1:s.nharm
         sc[3+n] = sc[3+s.nharm+n] = 1 / n
@@ -496,10 +504,15 @@ function adam_optimize!(c::DesignCache, p, ρ; iters=100, lr_p=0.004, lr_ρ=0.05
     isfile(histfile) || open(histfile, "w") do io
         println(io, "iter,J,dp_fwd,dp_rev,Di,Pbin,Pvol,gray,beta,gnorm_p,gnorm_rho,seconds")
     end
+    budget = dp_budget                      # negative ⇒ multiple of the first iteration's Δp_fwd
     for it in start_iter:start_iter+iters-1
         t0 = time()
         βi = βf(it)
-        ev = evaluate_design(c, p, ρ; β=βi, βv, warm, βR, dp_budget)
+        ev = evaluate_design(c, p, ρ; β=βi, βv, warm, βR, dp_budget=(budget < 0 ? Inf : budget))
+        if budget < 0
+            budget = -budget * ev.info.Δpf
+            println("[$tag] dp_budget set to $(round(budget; sigdigits=4)) = $(-dp_budget) × initial Δp_fwd")
+        end
         it < pixels_from && (ev.gρ .= 0.0)
         dt = time() - t0
         line = (it, ev.J, ev.info.Δpf, ev.info.Δpr, ev.info.Di, ev.info.Pbin, ev.info.Pvol,
