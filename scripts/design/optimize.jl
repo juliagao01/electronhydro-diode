@@ -24,10 +24,17 @@ p = default_shape(s)
 ρ = zeros(length(c.xc))
 start = 1
 adam_state = nothing
+dp_budget = getf("dp_budget", Inf)
 if haskey(args, "resume")
     st = load(args["resume"])
-    p .= st["p"]; ρ .= st["ρ"]
+    if haskey(st, "p_next")                   # new-style checkpoint: continue from the post-step state
+        p .= st["p_next"]; ρ .= st["ρ_next"]
+        st["budget"] > 0 && !isinf(st["budget"]) && (dp_budget = st["budget"]; println("budget restored: $dp_budget"))
+    else                                      # old-style: p is pre-step; the resumed iteration redoes that step
+        p .= st["p"]; ρ .= st["ρ"]
+    end
     haskey(st, "adam") && (adam_state = st["adam"]; println("Adam moments restored (t=$(adam_state.t))"))
+    st["spec"].Re == s.Re && st["spec"].Da == s.Da || @warn "resuming with a different Re/Da than the checkpoint" st["spec"].Re s.Re
     start = parse(Int, match(r"state_(\d+)", args["resume"]).captures[1]) + 1
     println("resumed from $(args["resume"]) at iteration $start")
 elseif haskey(args, "init")
@@ -46,7 +53,7 @@ pixels_from = geti("pixels_from", 1)
 hist = adam_optimize!(c, p, ρ; iters, lr_p=getf("lr_p", 0.004), lr_ρ=getf("lr_rho", 0.05),
                       β=βsched, βv=getf("betav", 0.05), pixels_from, outdir,
                       plot_every=geti("plot_every", 1), tag, start_iter=start,
-                      βR=getf("betaR", 0.0), dp_budget=getf("dp_budget", Inf),
+                      βR=getf("betaR", 0.0), dp_budget,
                       harmonic_scaling=geti("harmonic_scaling", 1) == 1, adam_state)
 println("done. best J=$(minimum(hist[:, 2])) at iter $(Int(hist[argmin(hist[:, 2]), 1]))")
 flush(stdout)

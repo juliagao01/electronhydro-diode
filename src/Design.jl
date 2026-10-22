@@ -22,7 +22,7 @@ Base.@kwdef struct DesignSpec <: AbstractDesignSpec
     n::Tuple{Int,Int} = (160, 60)
     nharm::Int = 8              # Fourier harmonics of the obstacle radius r(θ) (h≈0.02 resolves ≲8)
     ncp::Int = 5                # spline control points per wall cut-out
-    Re::Float64 = 50.0          # Re = u_mean·W/ν with u_mean = I/W
+    Re::Float64 = 50.0          # Re = u_mean·W/ν = I/ν (width cancels in 2D)
     Da::Float64 = 1.0           # γ = ν/Da
     ν::Float64 = 0.01
     alpha_max::Float64 = 5e3    # Brinkman drag of full solid
@@ -37,6 +37,8 @@ end
 """Copy of a @kwdef spec with some fields replaced, e.g. `with(s; n=(200,75), Re=40.0)`."""
 function with(s::AbstractDesignSpec; kw...)
     T = typeof(s)
+    bad = setdiff(keys(kw), fieldnames(T))
+    isempty(bad) || error("with: unknown field(s) $(collect(bad)) for $T")
     T(; (f => get(kw, f, getfield(s, f)) for f in fieldnames(T))...)
 end
 
@@ -255,6 +257,7 @@ function density_filter(s::AbstractDesignSpec)
     nx, ny = s.n
     hx, hy = hcell(s)
     R = s.filter_cells * sqrt(hx * hy)
+    R > 0 || return spdiagm(0 => ones(nx * ny))           # no filtering (identity)
     kx = ceil(Int, R / hx); ky = ceil(Int, R / hy)
     I = Int[]; J = Int[]; V = Float64[]
     idx(i, j) = i + (j - 1) * nx
@@ -304,7 +307,10 @@ function DesignCache(s::AbstractDesignSpec)
     area = collect(Gridap.CellData.get_array(∫(1.0) * dΩ))
     F = density_filter(s)
     mask = BitVector((xc .>= s.design_x[1]) .& (xc .<= s.design_x[2]))
-    I = s.Re * s.ν * s.W          # Re = (I/W)·W/ν
+    # Re on the inlet width W: Re = u_mean·W/ν = (I/W)·W/ν = I/ν — the width cancels, so I = Re·ν for
+    # every geometry. (Until 2026-10-22 this read I = Re·ν·W, which is right only for W = 1: the chamber
+    # runs tagged "Re = 80" were at I/ν = 24.)
+    I = s.Re * s.ν
     γ = s.ν / s.Da
     DesignCache(s, model, Ω, dΩ, xc, yc, area, F, mask, I, γ)
 end
@@ -322,6 +328,7 @@ function solve_density(c::DesignCache, χ, source, drain, x0; ftol=1e-10)
         nothing
     end
     if r === nothing || !(r.resnorm < 1e-7)
+        println("  [solve_density] warm start failed ($source→$drain); retrying cold")   # make restarts visible
         r = solve_incompressible(c.model; kw..., x0=nothing, iterations=60)
         r.resnorm < 1e-7 || error("Newton did not converge: residual $(r.resnorm)")
     end
@@ -486,6 +493,8 @@ function adam_optimize!(c::DesignCache, p, ρ; iters=100, lr_p=0.004, lr_ρ=0.05
                         β=0.0, βv=0.0, pixels_from=1, outdir="out/design",
                         plot_every=1, tag="", start_iter=1, warm=Any[nothing, nothing],
                         harmonic_scaling=true, βR=0.0, dp_budget=Inf, adam_state=nothing)
+    # dp_budget: positive = absolute; negative = multiple of the first iteration's Δp_fwd (resolved once,
+    # persisted in the checkpoints and restored on resume via a positive value)
     s = c.s
     mkpath(outdir)
     lo, hi = shape_bounds(s)
@@ -495,7 +504,8 @@ function adam_optimize!(c::DesignCache, p, ρ; iters=100, lr_p=0.004, lr_ρ=0.05
     aρ = AdamState(length(ρ), lr_ρ)
     if adam_state !== nothing            # carry Adam's moments across a resume (no restart jolt)
         ap.m .= adam_state.pm; ap.v .= adam_state.pv; ap.t = adam_state.t
-        aρ.m .= adam_state.ρm; aρ.v .= adam_state.ρv; aρ.t = adam_state.t
+        aρ.m .= adam_state.ρm; aρ.v .= adam_state.ρv
+        aρ.t = hasproperty(adam_state, :ρt) ? adam_state.ρt : adam_state.t
     end
     lr_scale = harmonic_scaling ? shape_lr_scale(s) : 1.0
     βf = β isa Number ? (_ -> β) : β
@@ -525,8 +535,7 @@ function adam_optimize!(c::DesignCache, p, ρ; iters=100, lr_p=0.004, lr_ρ=0.05
                 "gray=$(round(ev.info.gray; sigdigits=3)) β=$βi |gp|=$(round(norm(ev.gp); sigdigits=3)) " *
                 "|gρ|=$(round(norm(ev.gρ); sigdigits=3)) res=($(round(ev.info.resf; sigdigits=2)),$(round(ev.info.resr; sigdigits=2))) $(round(dt; digits=1))s")
         flush(stdout)
-        jldsave(joinpath(outdir, @sprintf("state_%04d.jld2", it)); p=copy(p), ρ=copy(ρ), J=ev.J, info=ev.info, spec=s,
-                adam=(; pm=copy(ap.m), pv=copy(ap.v), ρm=copy(aρ.m), ρv=copy(aρ.v), t=ap.t))
+        p_eval = copy(p); ρ_eval = copy(ρ)                 # the design this row's J/info belong to
         if plot_every > 0 && (it % plot_every == 0 || it == start_iter)
             fig = plot_design(c, ev.fields, ev.info;
                               title="$tag  iter $it   J=$(round(ev.J; sigdigits=5))   Di=Δp_rev/Δp_fwd=$(round(ev.info.Di; sigdigits=5))   Re=$(s.Re) Da=$(s.Da)")
@@ -541,6 +550,11 @@ function adam_optimize!(c::DesignCache, p, ρ; iters=100, lr_p=0.004, lr_ρ=0.05
             ρ .= clamp.(ρ, 0, 1)
             ρ[.!c.mask] .= 0.0
         end
+        # checkpoint: `p`/`ρ` = evaluated design (matches J/info); `p_next`/`ρ_next`/`adam` = state to
+        # resume from at iteration it+1 (post-step, moments after this step); `budget` = resolved budget
+        jldsave(joinpath(outdir, @sprintf("state_%04d.jld2", it)); p=p_eval, ρ=ρ_eval, J=ev.J, info=ev.info, spec=s,
+                p_next=copy(p), ρ_next=copy(ρ), budget=budget,
+                adam=(; pm=copy(ap.m), pv=copy(ap.v), ρm=copy(aρ.m), ρv=copy(aρ.v), t=ap.t, ρt=aρ.t))
     end
     reshape(hist, 12, :)'
 end

@@ -20,25 +20,27 @@ end
 c0, ev_a = run(s0, p, ρ; label="(a) as optimized")
 # binarize the *projected* pixel field: snap ρ so that filter+projection gives ≈ 0/1
 ρb = Float64.(c0.F * (ρ .* c0.mask) .> 0.5)
-c0, ev_b = run(s0, p, ρb; label="(b) pixels binarized (same mesh)")
-fig = plot_design(c0, ev_b.fields, ev_b.info; title="binarized pixels  Di=$(round(ev_b.info.Di; sigdigits=4))  Re=$(s0.Re)")
+sb = ElectronHydro.with(s0; filter_cells=0.0)        # identity filter ⇒ χpix ∈ {0,1} exactly
+cb, ev_b = run(sb, p, ρb; label="(b) pixels binarized, no filter (same mesh)")
+fig = plot_design(cb, ev_b.fields, ev_b.info; title="binarized pixels  Di=$(round(ev_b.info.Di; sigdigits=4))  Re=$(s0.Re)")
 save(replace(ARGS[1], ".jld2" => "_binarized.png"), fig)
 
 # (d) Re sweep on the coarse mesh, binarized design
 println("--- Re sweep (binarized design, mesh $(s0.n)):")
 for Re in (5.0, 20.0, 40.0, 60.0, 80.0, 100.0)
-    sr = ElectronHydro.with(s0; Re)
+    sr = ElectronHydro.with(s0; Re, filter_cells=0.0)
     try
         run(sr, p, ρb; label=@sprintf("    Re=%5.1f", Re))
     catch err
-        println("    Re=$Re: solve failed ($(sprint(showerror, err))[1:60])")
+        println("    Re=$Re: solve failed ($(first(sprint(showerror, err), 60)))")
     end
 end
 
 # finer mesh (1.5× in each direction): pixels resampled by nearest cell
 FF = parse(Float64, get(ENV, "FINE", "1.25"))
+FF > 0 || exit(0)                                   # FINE=0: skip the fine-mesh step
 nf = (round(Int, FF * s0.n[1]), round(Int, FF * s0.n[2]))
-sf = ElectronHydro.with(s0; n=nf)
+sf = ElectronHydro.with(s0; n=nf, filter_cells=0.0)
 cf = DesignCache(sf)
 hx, hy = ElectronHydro.hcell(s0)
 nx, ny = s0.n

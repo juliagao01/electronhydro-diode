@@ -13,7 +13,7 @@
 Base.@kwdef struct ChamberSpec <: AbstractDesignSpec
     L::Float64 = 4.0              # box length; contacts are the left/right faces
     Hbox::Float64 = 2.0           # box height
-    W::Float64 = 0.3              # LEAD width (Re is defined on it); also the field DesignCache uses for I
+    W::Float64 = 0.3              # LEAD width; Re = I/ν is the Reynolds number on this width
     xa::Float64 = 1.0             # chamber nominal x-range [xa, xb]; leads are x<xa and x>xb
     xb::Float64 = 3.0
     Hc::Float64 = 1.4             # nominal chamber height (initial wall position ±Hc/2)
@@ -21,7 +21,7 @@ Base.@kwdef struct ChamberSpec <: AbstractDesignSpec
     nharm::Int = 8
     ncp::Int = 10                 # free control points per wall curve
     nsamp::Int = 240              # polyline samples per wall curve for the signed distance
-    Re::Float64 = 80.0            # Re = (I/W)·W/ν on the lead
+    Re::Float64 = 80.0            # Re = u_lead·W/ν = I/ν
     Da::Float64 = 1.0
     ν::Float64 = 0.01
     alpha_max::Float64 = 5e3
@@ -94,16 +94,19 @@ function shape_bounds(s::ChamberSpec)
     lo, hi
 end
 
-"""Box-clamp, then enforce x_{i+1} ≥ x_i + δ along each wall (pool-adjacent-violators on x_i − iδ), so a
-wall cannot fold back into a zero-thickness fin (a gray-membrane exploit)."""
+"""Box-clamp, then enforce x_{i+1} ≥ x_i + δ along each wall: L2 isotonic projection (pool-adjacent-
+violators on x_i − iδ) followed by forward/backward passes that restore the box bounds without breaking
+the ordering (feasible since hi−lo ≫ ncp·δ; idempotent). Prevents zero-thickness folds between control
+points; note the pinned lips are not part of the ordering."""
 function project_shape!(p, s::ChamberSpec, lo, hi)
     p .= clamp.(p, lo, hi)
     hx, _ = hcell(s)
     δ = 2hx
     for k in 1:2
         o = wall_offset(s, k)
-        z = [p[o+2i-1] - i * δ for i in 1:s.ncp]          # must be non-decreasing
-        # PAVA
+        n = s.ncp
+        ix(i) = o + 2i - 1
+        z = [p[ix(i)] - i * δ for i in 1:n]
         vals = Float64[]; wts = Int[]
         for v in z
             push!(vals, v); push!(wts, 1)
@@ -116,11 +119,18 @@ function project_shape!(p, s::ChamberSpec, lo, hi)
         i = 1
         for (v, w) in zip(vals, wts)
             for _ in 1:w
-                p[o+2i-1] = v + i * δ; i += 1
+                p[ix(i)] = v + i * δ; i += 1
             end
         end
+        p[ix(1)] = max(p[ix(1)], lo[ix(1)])
+        for i in 2:n
+            p[ix(i)] = max(p[ix(i)], p[ix(i-1)] + δ, lo[ix(i)])
+        end
+        p[ix(n)] = min(p[ix(n)], hi[ix(n)])
+        for i in n-1:-1:1
+            p[ix(i)] = min(p[ix(i)], p[ix(i+1)] - δ, hi[ix(i)])
+        end
     end
-    p .= clamp.(p, lo, hi)
     p
 end
 
