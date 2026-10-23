@@ -4,7 +4,7 @@ using ElectronHydro: wall_offset
 st = load(ARGS[1]); s = st["spec"]; p = copy(st["p"]); ρ = st["ρ"]
 c = DesignCache(s)
 ρb = Float64.(c.F * (ρ .* c.mask) .> 0.5)
-e0 = evaluate_design(ElectronHydro.with(s; filter_cells=0.0), p, ρb; need_grad=false)
+e0 = evaluate_design(DesignCache(ElectronHydro.with(s; filter_cells=0.0)), p, ρb; need_grad=false)
 println(@sprintf("short leads (L=%.1f): Δp_fwd=%.4f Δp_rev=%.4f  diff=%.4f  Di=%.4f", s.L, e0.info.Δpf, e0.info.Δpr, e0.info.Δpr - e0.info.Δpf, e0.info.Di))
 shift = 1.0
 nxs = round(Int, shift / (s.L / s.n[1]))

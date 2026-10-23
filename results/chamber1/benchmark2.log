@@ -1,0 +1,10 @@
+--- Tesla valve, Re on channel width d=0.12, Da=1:
+Re_d= 10.0  Δp(R→L)=7.7618  Δp(L→R)=7.7622  Di=1.0001
+Re_d= 20.0  Δp(R→L)=15.7935  Δp(L→R)=15.8448  Di=1.0033
+Re_d= 40.0  Δp(R→L)=32.8698  Δp(L→R)=33.4872  Di=1.0188
+Re_d= 60.0  Δp(R→L)=51.0684  Δp(L→R)=53.3319  Di=1.0443
+Re_d= 80.0  Δp(R→L)=69.8226  Δp(L→R)=75.5265  Di=1.0817
+Re_d=100.0  solve failed: Newton solver did not converge after 30 iterations. Final residual norm: 0.00265
+Precompiling ElectronHydro...
+  17039.0 ms  ✓ ElectronHydro
+  1 dependency successfully precompiled in 20 seconds. 445 already precompiled.

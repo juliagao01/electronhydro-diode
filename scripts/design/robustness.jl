@@ -3,6 +3,8 @@
 using ElectronHydro, JLD2, Printf
 using ElectronHydro: wall_offset, nshape
 st = load(ARGS[1]); s = st["spec"]; p0 = st["p"]; ρ0 = st["ρ"]
+haskey(ENV, "RE") && (s = ElectronHydro.with(s; Re=parse(Float64, ENV["RE"])))   # optional current override
+println("Re (I/ν) = ", s.Re)
 c = DesignCache(s)
 ρb = ρ0 .* c.mask                                   # keep pixels as in the saved state (binarize for v1)
 if any(ρb .> 0)
@@ -47,7 +49,11 @@ cases = [("as saved", p0),
          ("circle + walls smoothed ×3", smooth_walls(s, drop_harmonics(s, p0, 0), 3))]
 println("design: ", ARGS[1])
 for (name, p) in cases
-    ev = evaluate_design(c, p, ρb; need_grad=false)
-    println(@sprintf("%-28s Δp_fwd=%.4f Δp_rev=%.4f  Di=%.4f", name, ev.info.Δpf, ev.info.Δpr, ev.info.Di))
+    try
+        ev = evaluate_design(c, p, ρb; need_grad=false)
+        println(@sprintf("%-28s Δp_fwd=%.4f Δp_rev=%.4f  Di=%.4f", name, ev.info.Δpf, ev.info.Δpr, ev.info.Di))
+    catch err
+        println(@sprintf("%-28s solve FAILED (%s)", name, first(sprint(showerror, err), 60)))
+    end
     flush(stdout)
 end

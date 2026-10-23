@@ -97,8 +97,8 @@ julia --project scripts/design/verify_final.jl out/mytag/state_0090.jld2
 
 ## Open threads
 
-- Converged at state 143 under the stopping rule; the 0.12 optimized-vs-binary gap is the next
-  target: continue with a projection continuation (`proj_eta` 0.2 → 0.05) so gray cells stop paying.
+- Stopped at state 143 under a slow-progress rule (an iteration 144 exists, Di 1.654); the
+  optimized-vs-binary gap (now 0.06 with exact binarization) is the next target: continue with a projection continuation (`proj_eta` 0.2 → 0.05) so gray cells stop paying.
   Checkpoints carry Adam's moments, so `resume=` continues without a restart jolt.
 - The runs used nharm = 12 with bounds 0.12/n, so harmonics n ≥ 5 have sub-cell amplitude; dropping n > 4
   costs 23 % of Di − 1 (v1), so part of the effect lives at the resolution limit. Cap nharm ≈ 6 or
@@ -120,7 +120,8 @@ every parameter, Stokes reciprocity 10⁻⁸.
 
 Run `out/chamber1` — **note: driven at I/ν = 24, not 80**: until 2026-10-22 the code set I = Re·ν·W, which
 is the width-based Reynolds number only for W = 1; with the 0.3 lead this run is Re_lead = 24. (Forward-Δp
-budget = 1.5 × initial = 9.6, Adam step 0.012, 60 iterations.) The chamber numbers below are therefore NOT
+budget = 1.5 × initial = 9.6, Adam step 0.012; 60 iterations, later continued to 69 — best Di 1.115 at
+state 65, 1.110 at state 69, oscillating against the budget.) The chamber numbers below are therefore NOT
 comparable with the channel's Re = 80 results; a run at I/ν = 80 (`out/chamber80`) is the comparison: Di 1.0006 → **1.101** (Δp 8.82 / 9.70). The optimizer turned the rectangle into a
 bulbous diffuser whose upper wall and obstacle fused into a sharp constriction just before the
 outlet, with a large pocket below it: forward flow spreads and is squeezed out cleanly; reverse flow
@@ -143,9 +144,9 @@ next: longer run, offset inlet/outlet, and a budget defined on the chamber drop 
 ## Robustness to smoothing (`scripts/design/robustness.jl`, 2026-10-22)
 
 Re-evaluating the saved designs after dropping obstacle harmonics and 1-2-1 smoothing the wall
-control points / bite depths (Re = 80):
+control points / bite depths (channel at I/ν = 80, chamber at I/ν = 24):
 
-| smoothing | channel v1 (state 143, I/ν = 80) | chamber (state 60, I/ν = 24) |
+| smoothing | channel v1 (state 143, I/ν = 80; re-filtered binarization, baseline 1.533 — the exactly-binary 1.589 variant was not re-run) | chamber (state 60, I/ν = 24) |
 |---|---|---|
 | as optimized | 1.533 | 1.101 |
 | obstacle harmonics n ≤ 4 | 1.409 | 1.063 |
@@ -155,6 +156,141 @@ control points / bite depths (Re = 80):
 | n ≤ 4 + walls smoothed ×3 | 1.380 | 1.058 |
 | circle + walls smoothed ×3 | 1.285 | 1.028 |
 
-The channel design degrades gracefully: more than half of Di − 1 survives a plain circle with
-heavily smoothed walls, so the fine bumps are a refinement rather than the mechanism. The chamber
+The channel design degrades gracefully: about half of Di − 1 survives a plain circle with heavily
+smoothed walls (53 % against the 1.533 baseline, 48 % against 1.589), so the fine bumps are a refinement rather than the mechanism. The chamber
 (unconverged) leans more on the fine structure of its fused obstacle/wall constriction.
+
+## Benchmark: Tesla valve in the same solver (`benchmark_tesla2.jl`, 2026-10-22)
+
+Jack's single-stage Tesla valve (`assets/tesla_valve.geo`, channel width d = 0.12, body-fitted Gmsh
+mesh, Da = 1), with the Reynolds number on its channel width (`L_re = 0.12`, so I/ν = Re_d):
+
+| Re_d = I/ν | 10 | 20 | 40 | 60 | 80 | 100 |
+|---|---|---|---|---|---|---|
+| Di | 1.0001 | 1.003 | 1.019 | 1.044 | **1.082** | Newton failed |
+| Δp (R→L) | 7.8 | 15.8 | 32.9 | 51.1 | 69.8 | — |
+
+At the same current as the channel design (I/ν = 80) the Tesla valve gives Di = 1.08 at a forward drop of
+≈ 70, versus Di = 1.59 (exactly binary; 1.40 with 2W leads) at Δp_fwd = 3.3 for the optimized channel and
+1.58 for the chamber (state 63). Caveats: W/l_G differs (0.12 vs 1 with
+Da = 1), so the Tesla valve is deeper in the drag-dominated regime; and its Re_d = 100 solve did not
+converge, consistent with the steady branch disappearing. (An earlier benchmark run with `L_re = 1` was at
+I/ν ≈ 10 and showed Di ≈ 1.0005 — superseded.)
+
+## Chamber at the true current, I/ν = 80 (`out/chamber80`, 2026-10-22)
+
+Warm-started from the I/ν = 24 shape (chamber1 state 69, Di 1.110 at I/ν = 24), budget = 1.5 × initial Δp_fwd = 70.2,
+Adam step 0.012, post-step checkpoints (no restart jolts). Di 1.194 (the old shape at the new
+current) → 1.388 (15 steps) → 1.471 → 1.523 → 1.573 (60) → **1.588 at state 68**, gains ≈ 2·10⁻³/step
+and still falling slowly, forward drop held at ≈ 45 (budget 70 never binding).
+
+**Steady-solution limit reached.** At iteration 69 the warm-started reverse solve failed; the cold
+retry converged to a *different* steady branch with Di = 1.521 for essentially the same geometry
+(one Adam step from state 68). At iteration 70 the reverse solve failed from a cold start too
+(residual 1.6·10⁻³ after 60 Newton iterations) and the loop stopped. So at I/ν = 80 the reverse
+flow in this chamber (a jet thrown into a pocket) has reached the edge of steady, unique solutions —
+the behaviour the audit asked to be checked. Everything below is cold-started and lands on the
+lower branch.
+
+| check (state 69, cold starts) | Δp_fwd | Δp_rev | Di |
+|---|---|---|---|
+| as optimized, 160×80 | 45.46 | 69.14 | 1.521 (warm-started run: 1.588) |
+| 1.25× finer mesh (200×100) | 41.29 | 64.93 | 1.573 |
+
+How much of this is the chamber? The lead-invariant quantity is the nonreciprocal drop
+**Δp_rev − Δp_fwd = 23.7** (state 69, lower branch; unchanged to 2 % when the leads are doubled, see
+below). Turning it into a chamber-only ratio depends on how the leads' reciprocal resistance is
+apportioned: the incremental cost of extra lead length (`leadlength.jl`: 4.55 per unit) gives
+≈ 1.65, the obstacle-free straight-channel reference (`lead_reference.jl`: 29.07 over L = 4, i.e. 7.27
+per unit including entrance effects) gives ≈ 1.77. Quote the range, not a point value. Re sweep (cold,
+160×80):
+
+| I/ν | 5 | 20 | 40 | 60 | 80 | 100 |
+|---|---|---|---|---|---|---|
+| Di (whole device) | 1.0000 | 1.018 | 1.201 | 1.418 | 1.521 | 1.564 |
+
+Honest statement: at I/ν = 80 this chamber rectifies at Di ≈ 1.52–1.59 for the whole device
+(branch-dependent; 1.579 at state 63 is cold-reproducible) and ≈ 1.65–1.77 net of its leads, versus
+1.59 (1.40 with longer leads) for the channel design and 1.08 for the Tesla valve at the same current.
+The branch ambiguity and the Newton failure mean the steady model is at its limit here; a
+time-dependent simulation of the final geometry is the next required check, and a slightly lower
+current (I/ν ≈ 60, Di = 1.42; the three cold solves at that current across different scripts agree to
+4 digits, though a sweep is not a branch test) is the safer operating point to quote.
+
+## Channel v1: exactly-binary re-verification (`verify_final.jl` with identity filter, 2026-10-22)
+
+The earlier "binarized" numbers re-filtered the snapped pixels, leaving a ~2-cell gray band. With an
+identity filter the pixels are exactly 0/1 (gray fraction 0.077 → 0.067, the remainder being the
+geometry's own interface cells):
+
+| state 143 | Δp_fwd | Δp_rev | Di |
+|---|---|---|---|
+| as optimized (filtered + projected) | 3.610 | 5.968 | 1.653 |
+| pixels exactly binary | 3.264 | 5.187 | **1.589** |
+| (earlier, re-filtered snap) | 3.286 | 5.037 | 1.533 |
+
+Re sweep of the exactly-binary device (160×60): Di = 1.0005 / 1.029 / 1.152 / 1.354 / **1.589** / 1.787 at
+I/ν = 5 / 20 / 40 / 60 / 80 / 100. So the binary channel device rectifies at 1.59 at I/ν = 80, closer to the
+optimized 1.65 than previously stated; the earlier 1.53 understated it by re-smearing the snapped pixels.
+
+## Contact proximity, channel v1 (`leadlength_v1.jl`, 2026-10-22)
+
+Same exactly-binary state-143 design in a box 2 units longer (leads 2W instead of 1W), I/ν = 80:
+
+| leads | Δp_fwd | Δp_rev | Δp_rev − Δp_fwd | Di |
+|---|---|---|---|---|
+| 1W (as optimized) | 3.264 | 5.187 | 1.923 | 1.589 |
+| 2W | 3.496 | 4.895 | 1.398 | **1.400** |
+
+The forward drop rises by 0.23, as plain lead friction predicts, but the reverse drop *falls* by 0.29:
+about a quarter of the nonreciprocal drop (and 0.19 of Di) depended on the reverse-direction flow
+structures interacting with the contacts one width away. The channel design should therefore be quoted
+as **Di ≈ 1.40–1.59 depending on contact distance**, or re-optimized with longer leads. (The chamber's
+nonreciprocal drop was unchanged under the same test at I/ν = 24; the test at I/ν = 80 is queued.)
+
+## Where the chamber's steady solution ends (`branch_scan.jl`, 2026-10-22)
+
+Cold-start re-solves of chamber80 states 58–69 at I/ν = 80: states 58–63 reproduce the warm-started
+values exactly (Di 1.5696 → 1.5793); from state 64 on a cold start fails (Newton residual ≈ 1.6·10⁻³ after
+60 iterations) while the warm-started run continued along a branch unreachable from rest, and at state
+69 the cold solve lands on a different branch (1.521). **State 63, Di = 1.579, is therefore the last
+chamber design at I/ν = 80 with a unique, cold-reproducible steady solution**, and is the one to quote;
+its own verification (fine mesh, Re sweep, lead length) is reported below.
+
+## Chamber smoothing robustness at I/ν = 60 (`robustness.jl`, state 69, 2026-10-22)
+
+At I/ν = 80 the first smoothed variant (n ≤ 4) did not converge (branch edge; the rest were not
+attempted), so the test was run at I/ν = 60, where cold solves have been consistent:
+
+| smoothing | Di |
+|---|---|
+| as saved | 1.418 |
+| obstacle harmonics n ≤ 4 | 1.329 |
+| n ≤ 2 | 1.233 |
+| plain circle (no harmonics) | 1.024 |
+| n ≤ 4 + walls smoothed ×1 | 1.232 |
+| n ≤ 4 + walls smoothed ×3 | 1.224 |
+| circle + walls smoothed ×3 | 1.000 |
+
+Reading: the low harmonics of the obstacle (which has fused into the upper wall to form the outlet
+constriction) are the active element — n ≤ 4 keeps 79 % of Di − 1, and smoothing the walls three times
+costs another quarter — while a plain circle in the same chamber rectifies essentially nothing. So the
+chamber design is moderately robust to smoothing of its fine detail but entirely dependent on the shaped
+constriction, which is a fabricable, low-harmonic feature rather than a sub-cell artifact.
+
+## Contact proximity, chamber at the true current (`leadlength_chamber.jl`, state 69, 2026-10-22)
+
+| I/ν | leads | Δp_fwd | Δp_rev | Δp_rev − Δp_fwd | Di |
+|---|---|---|---|---|---|
+| 80 | 1 unit (as optimized) | 45.46 | 69.14 | 23.68 | 1.521 |
+| 80 | 2 units | 54.55 | 78.67 | 24.11 | 1.442 |
+| 60 | 1 unit | 30.41 | 43.13 | 12.71 | 1.418 |
+| 60 | 2 units | 37.49 | 50.30 | 12.81 | 1.342 |
+
+Doubling the leads adds nearly the same reciprocal friction to both directions (+9.1 fwd / +9.5 rev at
+I/ν = 80, +7.1 / +7.2 at 60) and leaves the nonreciprocal drop unchanged to within 2 %. The chamber's rectification is generated
+inside the chamber and does not depend on the contact distance — in contrast to the channel design,
+whose nonreciprocal drop fell 27 % under the same test. The whole-device Di falls with longer leads only
+because the leads' reciprocal resistance dilutes the ratio; the convention-free figure of merit is the
+nonreciprocal drop Δp_rev − Δp_fwd itself (23.7 at I/ν = 80, 12.7 at 60), with any chamber-only ratio
+quoted as a range over the lead-apportioning convention. (Both tests are on state 69, lower branch.)

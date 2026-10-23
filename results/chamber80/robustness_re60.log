@@ -1,0 +1,9 @@
+Re (I/ν) = 60.0
+design: out/chamber80/state_0069.jld2
+as saved                     Δp_fwd=30.4146 Δp_rev=43.1259  Di=1.4179
+harmonics n≤4 only           Δp_fwd=27.9806 Δp_rev=37.1906  Di=1.3292
+harmonics n≤2 only           Δp_fwd=29.7213 Δp_rev=36.6313  Di=1.2325
+circle (no harmonics)        Δp_fwd=21.9531 Δp_rev=22.4845  Di=1.0242
+n≤4 + walls smoothed ×1      Δp_fwd=27.0808 Δp_rev=33.3525  Di=1.2316
+n≤4 + walls smoothed ×3      Δp_fwd=26.9701 Δp_rev=33.0157  Di=1.2242
+circle + walls smoothed ×3   Δp_fwd=20.0294 Δp_rev=20.0311  Di=1.0001

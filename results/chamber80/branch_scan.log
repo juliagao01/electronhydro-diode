@@ -1,0 +1,17 @@
+state  58  warm-run Di=1.5696  cold Di=1.5696  Δp=(45.591, 71.561)
+state  59  warm-run Di=1.5712  cold Di=1.5712  Δp=(45.492, 71.475)
+state  60  warm-run Di=1.5726  cold Di=1.5726  Δp=(45.062, 70.865)
+state  61  warm-run Di=1.5749  cold Di=1.5749  Δp=(45.148, 71.104)
+state  62  warm-run Di=1.5771  cold Di=1.5771  Δp=(45.437, 71.658)
+state  63  warm-run Di=1.5793  cold Di=1.5793  Δp=(45.326, 71.585)
+  [solve_density] warm start failed (right→left); retrying cold
+state  64  warm-run Di=1.5801  cold: FAILED (Newton solver did not converge after 60 iterations. Final residual nor)
+  [solve_density] warm start failed (right→left); retrying cold
+state  65  warm-run Di=1.5810  cold: FAILED (Newton solver did not converge after 60 iterations. Final residual nor)
+  [solve_density] warm start failed (right→left); retrying cold
+state  66  warm-run Di=1.5822  cold: FAILED (Newton solver did not converge after 60 iterations. Final residual nor)
+  [solve_density] warm start failed (right→left); retrying cold
+state  67  warm-run Di=1.5849  cold: FAILED (Newton solver did not converge after 60 iterations. Final residual nor)
+  [solve_density] warm start failed (right→left); retrying cold
+state  68  warm-run Di=1.5878  cold: FAILED (Newton solver did not converge after 60 iterations. Final residual nor)
+state  69  warm-run Di=1.5209  cold Di=1.5209  Δp=(45.459, 69.137)

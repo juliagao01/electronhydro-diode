@@ -1,0 +1,8 @@
+design: out/re80c/state_0143.jld2
+as saved                     Δp_fwd=3.2860 Δp_rev=5.0373  Di=1.5329
+harmonics n≤4 only           Δp_fwd=2.9190 Δp_rev=4.1134  Di=1.4092
+harmonics n≤2 only           Δp_fwd=2.8182 Δp_rev=3.9248  Di=1.3927
+circle (no harmonics)        Δp_fwd=2.1538 Δp_rev=2.8472  Di=1.3219
+n≤4 + walls smoothed ×1      Δp_fwd=2.7529 Δp_rev=3.8128  Di=1.3850
+n≤4 + walls smoothed ×3      Δp_fwd=2.8162 Δp_rev=3.8858  Di=1.3798
+circle + walls smoothed ×3   Δp_fwd=2.1357 Δp_rev=2.7440  Di=1.2848
