@@ -56,7 +56,9 @@ fig = Figure(size=(1400, 1500))
 Label(fig[0, 1], "Chamber parametrization: $(ElectronHydro.nshape(s)) parameters = 3 + 2·$(s.nharm) (obstacle) + 2·2·$(s.ncp) (walls)", fontsize=18, tellwidth=false)
 ax1 = Axis(fig[1, 1], aspect=DataAspect(), title="starting shape", xlabel="x", ylabel="y", limits=(0, s.L, -s.Hbox/2 - 0.3, s.Hbox/2 + 0.3))
 panel!(ax1, s, p0; annotate=true)
-ax2 = Axis(fig[2, 1], aspect=DataAspect(), title="optimized (state $(match(r"state_(\d+)", ARGS[1]).captures[1]), Re = $(s.Re), Di = $(round(st["info"].Di; sigdigits=4)))",
+m = match(r"state_(\d+)", ARGS[1])
+label = m === nothing ? splitext(basename(ARGS[1]))[1] : "state $(m.captures[1])"
+ax2 = Axis(fig[2, 1], aspect=DataAspect(), title="optimized ($label, I/ν = $(s.Re), Di = $(round(st["info"].Di; sigdigits=4)))",
            xlabel="x", ylabel="y", limits=(0, s.L, -s.Hbox/2 - 0.3, s.Hbox/2 + 0.3))
 panel!(ax2, s, popt)
 save(ARGS[2], fig)

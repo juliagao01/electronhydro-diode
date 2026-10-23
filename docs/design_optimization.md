@@ -316,3 +316,20 @@ moves +4.7 % (the absolute drops fall ≈ 9 % with refinement because the 12-cel
 under-resolved). So the state-63 chamber is characterised by Δp_rev − Δp_fwd ≈ 26–27 at I/ν = 80,
 Di ≈ 1.58–1.65 depending on mesh, with the mesh sensitivity of the ratio dominated by the reciprocal
 lead resistance rather than by the rectifying mechanism. Annotated geometry: `results/chamber80/diagram63.png`.
+
+## Clean (fabricable) mockups of the chamber (`clean_mockup.jl`, `clean_chain.sh`, 2026-10-23)
+
+Starting from chamber80 state 63, drop the obstacle's high harmonics and 1-2-1 smooth the wall control
+points, then re-evaluate at I/ν = 60 (the safer operating point):
+
+| variant | obstacle harmonics | wall smoothing | Di at I/ν = 60 |
+|---|---|---|---|
+| original state 63 | n ≤ 8 | none | 1.413 |
+| light clean | n ≤ 6 | ×1 | 1.252 |
+| heavy clean | n ≤ 4 | ×3 | 1.223 |
+| heavy clean + 15-step polish (nharm = 4 only) | n ≤ 4 | ×3 then re-optimized | **1.277** (still rising ≈ 0.003/step) |
+
+Most of the loss comes with the first smoothing step; going from light to heavy costs only 0.03 more. A
+short re-optimization restricted to four harmonics recovers a third of the loss in 15 steps, so a
+fabricable version of this device sits around Di ≈ 1.3 at I/ν = 60 with the same diffuser /
+constriction / pocket layout and none of the sub-cell detail (`results/clean/`).
