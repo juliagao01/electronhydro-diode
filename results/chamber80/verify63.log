@@ -1,0 +1,10 @@
+state: out/chamber80/state_0063.jld2  spec n=(160, 80) Re=80.0
+(a) as optimized                           Δp_fwd=45.3264 Δp_rev=71.5848  Di=1.5793  gray=0.050
+(b) pixels binarized, no filter (same mesh) Δp_fwd=45.3264 Δp_rev=71.5848  Di=1.5793  gray=0.050
+--- Re sweep (binarized design, mesh (160, 80)):
+    Re=  5.0                               Δp_fwd=1.7906 Δp_rev=1.7906  Di=1.0000  gray=0.050
+    Re= 20.0                               Δp_fwd=7.7668 Δp_rev=7.9142  Di=1.0190  gray=0.050
+    Re= 40.0                               Δp_fwd=17.8538 Δp_rev=21.4615  Di=1.2021  gray=0.050
+    Re= 60.0                               Δp_fwd=30.3407 Δp_rev=42.8796  Di=1.4133  gray=0.050
+    Re= 80.0                               Δp_fwd=45.3264 Δp_rev=71.5848  Di=1.5793  gray=0.050
+    Re=100.0                               Δp_fwd=63.1814 Δp_rev=99.8441  Di=1.5803  gray=0.050

@@ -294,3 +294,25 @@ whose nonreciprocal drop fell 27 % under the same test. The whole-device Di fall
 because the leads' reciprocal resistance dilutes the ratio; the convention-free figure of merit is the
 nonreciprocal drop Δp_rev − Δp_fwd itself (23.7 at I/ν = 80, 12.7 at 60), with any chamber-only ratio
 quoted as a range over the lead-apportioning convention. (Both tests are on state 69, lower branch.)
+
+## Chamber state 63 — the design to quote (cold starts, 2026-10-22)
+
+| state 63, I/ν = 80 | Δp_fwd | Δp_rev | Δp_rev − Δp_fwd | Di |
+|---|---|---|---|---|
+| cold start, 160×80 (= warm-run value) | 45.33 | 71.58 | 26.26 | **1.579** |
+
+Re sweep (cold, 160×80): Di = 1.000 / 1.019 / 1.202 / 1.413 / 1.579 / 1.580 at I/ν = 5 / 20 / 40 / 60 /
+80 / 100 — the curve flattens between 80 and 100, consistent with the solution branch structure
+appearing just above the operating current. Fine mesh and contact distance:
+
+| state 63 check | Δp_fwd | Δp_rev | Δp_rev − Δp_fwd | Di |
+|---|---|---|---|---|
+| 160×80 (above) | 45.33 | 71.58 | 26.26 | 1.579 |
+| 200×100 (1.25× finer, cold) | 41.15 | 68.03 | 26.89 | 1.653 |
+| 160×80, leads doubled | 54.42 | 81.04 | 26.62 | 1.489 |
+
+The nonreciprocal drop is lead-invariant to 1.4 % and changes +2.4 % on the finer mesh, while the ratio
+moves +4.7 % (the absolute drops fall ≈ 9 % with refinement because the 12-cell leads are
+under-resolved). So the state-63 chamber is characterised by Δp_rev − Δp_fwd ≈ 26–27 at I/ν = 80,
+Di ≈ 1.58–1.65 depending on mesh, with the mesh sensitivity of the ratio dominated by the reciprocal
+lead resistance rather than by the rectifying mechanism. Annotated geometry: `results/chamber80/diagram63.png`.
