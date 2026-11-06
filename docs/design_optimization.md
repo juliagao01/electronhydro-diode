@@ -333,3 +333,15 @@ Most of the loss comes with the first smoothing step; going from light to heavy 
 short re-optimization restricted to four harmonics recovers a third of the loss in 15 steps, so a
 fabricable version of this device sits around Di ≈ 1.3 at I/ν = 60 with the same diffuser /
 constriction / pocket layout and none of the sub-cell detail (`results/clean/`).
+
+## Smoothest fabricable variant: two-harmonic obstacle (2026-11-06)
+
+| variant (walls smoothed ×3, polished 15 steps at I/ν = 60) | Di at 60 | Di at 80 (cold solve) |
+|---|---|---|
+| four obstacle harmonics | 1.277 | 1.336 |
+| two obstacle harmonics (ellipse-like) | 1.253 | 1.305 |
+| (notched state 63, for reference) | 1.413 | 1.579 |
+
+Going from four harmonics to two costs only 0.02–0.03; both smooth variants solve cleanly at I/ν = 80 with
+no branch trouble. A fabricable device with an elliptical obstacle and smooth walls therefore keeps
+≈ 1.3 of the 1.58 and is the version to draw for a fabrication discussion (`results/clean_n2/`).
