@@ -1,0 +1,4 @@
+  [solve_density] warm start failed (right→left); retrying cold
+converged  FAILED (Newton solver did not converge after 60 iterations. Final re)
+smooth3    I/ν= 60  Di=1.2642  Δp=(27.816, 35.164)
+smooth6    I/ν= 60  Di=1.2333  Δp=(27.810, 34.297)

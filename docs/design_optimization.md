@@ -376,9 +376,10 @@ Branch scan of `clean_n2` (cold re-solves at I/ν = 60, every 5th state): states
 warm-run values exactly (Di 1.299 → 1.348); states 95, 100, 105 fail cold. The optimizer therefore
 reached the boundary of the cold-reachable steady regime at **state 90, Di = 1.348**, and its last 15
 "improvements" were on a warm-only branch. A cold-start-only pass (`coldstart=1`) from state 90 fails
-at its first step, and a cold-start pass with step backtracking (`max_backtrack=4`, `clean_n2d`) is still
-running at the time of writing; for a steady model, state 90 **is** the converged, reproducible
-optimum of this design at I/ν = 60.
+at its first step, and a cold-start pass with step backtracking (`max_backtrack=4`, `clean_n2d`,
+`cold_bt_chain.sh`) ran 17 more iterations at Di 1.3486 ± 0.0005 (no gain, |ΔJ| ≈ 5e-4) before
+failing at iteration 18 with all four halvings exhausted; for a steady model, state 90 **is** the
+converged, reproducible optimum of this design at I/ν = 60.
 
 Smoothing the state-90 design (walls, 1-2-1 passes; two-harmonic obstacle kept), cold solves at I/ν = 60:
 
@@ -392,3 +393,38 @@ Smoothing the state-90 design (walls, 1-2-1 passes; two-harmonic obstacle kept),
 fabricable, heavily smoothed, two-harmonic chamber sits at **Di ≈ 1.24–1.27 at I/ν = 60**, cold-reproducible,
 with the diffuser / outlet-constriction / pocket layout and no fine detail (`results/clean_final/`,
 `results/clean_final2/`).
+
+## What the obstacle is doing (`flux_split.jl`, `obstacle_role.jl`, 2026-11-08)
+
+A reader's question: in the smoothed picture, is the obstacle the oval "dip" in the top boundary, and why
+would the optimizer prefer a single connected channel? Checked on `smooth6_Re60`, I/ν = 60:
+
+* The obstacle (centre (2.70, −0.19), R₀ = 0.20, b₁ = 0.12 so it is stretched upward) touches the upper
+  wall, which sits at its lower bound y = W/2 + 0.05 = 0.20 over x ∈ [2.16, 2.86]. On the pixel grid the
+  two have fused: at x = 2.71 the solid runs from y = −0.35 to 0.20, the fluid gap above is one cell
+  (0.025) and the gap below is 0.375. Flux through the column: 99 % (forward) / 98 % (reverse) of the
+  current passes **below** the obstacle. So yes — functionally it is a bump hanging from the top wall
+  just upstream of the outlet, and the device is a single channel.
+* Is that a real preference or an accident? Re-solving the same walls with the obstacle changed:
+
+  | variant | Δp_fwd | Δp_rev | Di |
+  |---|---|---|---|
+  | as optimized | 27.79 | 34.32 | **1.235** |
+  | obstacle removed | 17.02 | 16.87 | 0.991 |
+  | obstacle lowered 0.1 (gap 0.125 opens above) | 23.96 | 24.48 | 1.022 |
+  | obstacle lowered 0.2 | 20.00 | 19.78 | 0.989 |
+  | obstacle lowered 0.3 | 17.61 | 17.56 | 0.997 |
+
+  The obstacle is essential (without it the chamber is reciprocal, Di 0.99), but only while it is
+  attached to the wall: opening a 0.1-wide second passage above it kills the rectification outright.
+* Interpretation: the wall-attached bump plus the ramped lower wall form a single sharp-edged orifice —
+  a nozzle when the flow comes from the chamber (forward) and an abrupt, separating expansion when it
+  comes from the outlet lead (reverse). This is the nozzle/diffuser (valveless-micropump) diode
+  mechanism, whose reported diodicities (~1.2–2 at Re ~ 10²) bracket ours. A free obstacle splits the
+  current into two lower-Re passages, and a bluff body in the middle of a slow stream is nearly
+  reciprocal; the thin passage over the top also short-circuits the asymmetry. Concentrating all the
+  current through one asymmetric constriction is therefore the right call for an inertial diode, and
+  the active wall bound (the optimizer wanted the top wall even lower) says the same thing.
+* Consequence for the parametrization: in this optimum the "obstacle" degrees of freedom are being used
+  to sculpt a wall protrusion that the 10-point B-spline cannot make sharp enough on its own. A future
+  run could drop the obstacle and give the upper wall more control points, or lower the wall bound.
