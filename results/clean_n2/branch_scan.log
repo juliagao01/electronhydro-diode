@@ -1,0 +1,16 @@
+state  45  warm Di=1.2985  cold Di=1.2985
+state  50  warm Di=1.3033  cold Di=1.3033
+state  55  warm Di=1.3083  cold Di=1.3083
+state  60  warm Di=1.3147  cold Di=1.3147
+state  65  warm Di=1.3213  cold Di=1.3213
+state  70  warm Di=1.3277  cold Di=1.3277
+state  75  warm Di=1.3346  cold Di=1.3346
+state  80  warm Di=1.3415  cold Di=1.3415
+state  85  warm Di=1.3449  cold Di=1.3449
+state  90  warm Di=1.3481  cold Di=1.3481
+  [solve_density] warm start failed (right→left); retrying cold
+state  95  warm Di=1.3507  cold: FAILED
+  [solve_density] warm start failed (right→left); retrying cold
+state 100  warm Di=1.3542  cold: FAILED
+  [solve_density] warm start failed (right→left); retrying cold
+state 105  warm Di=1.3585  cold: FAILED

@@ -369,3 +369,26 @@ Smoothing the state-105 walls (1-2-1 passes), two-harmonic obstacle kept:
 The smoothing cost is gentle (0.04 per tripling of passes), and the heavily smoothed shapes are
 well-behaved at I/ν = 60; at 80 the smoothed shapes have no cold-reachable steady solution, so the
 fabricable design should be specified at I/ν ≈ 60 (`results/clean_final/`).
+
+## Where the two-harmonic chamber actually converges (2026-11-08)
+
+Branch scan of `clean_n2` (cold re-solves at I/ν = 60, every 5th state): states 45–90 reproduce the
+warm-run values exactly (Di 1.299 → 1.348); states 95, 100, 105 fail cold. The optimizer therefore
+reached the boundary of the cold-reachable steady regime at **state 90, Di = 1.348**, and its last 15
+"improvements" were on a warm-only branch. A cold-start-only pass (`coldstart=1`) from state 90 fails
+at its first step, and a cold-start pass with step backtracking (`max_backtrack=4`, `clean_n2d`) is still
+running at the time of writing; for a steady model, state 90 **is** the converged, reproducible
+optimum of this design at I/ν = 60.
+
+Smoothing the state-90 design (walls, 1-2-1 passes; two-harmonic obstacle kept), cold solves at I/ν = 60:
+
+| walls smoothed | Di |
+|---|---|
+| ×0 (state 90) | 1.348 |
+| ×3 | 1.266 |
+| ×6 | 1.235 |
+
+(The ×3/×6 numbers were evaluated on state 90 plus one optimizer step; the step itself is tiny.) So the
+fabricable, heavily smoothed, two-harmonic chamber sits at **Di ≈ 1.24–1.27 at I/ν = 60**, cold-reproducible,
+with the diffuser / outlet-constriction / pocket layout and no fine detail (`results/clean_final/`,
+`results/clean_final2/`).

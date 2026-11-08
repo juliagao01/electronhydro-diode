@@ -493,7 +493,7 @@ function adam_optimize!(c::DesignCache, p, ρ; iters=100, lr_p=0.004, lr_ρ=0.05
                         β=0.0, βv=0.0, pixels_from=1, outdir="out/design",
                         plot_every=1, tag="", start_iter=1, warm=Any[nothing, nothing],
                         harmonic_scaling=true, βR=0.0, dp_budget=Inf, adam_state=nothing,
-                        coldstart=false)
+                        coldstart=false, max_backtrack=4)
     # dp_budget: positive = absolute; negative = multiple of the first iteration's Δp_fwd (resolved once,
     # persisted in the checkpoints and restored on resume via a positive value)
     s = c.s
@@ -516,11 +516,25 @@ function adam_optimize!(c::DesignCache, p, ρ; iters=100, lr_p=0.004, lr_ρ=0.05
         println(io, "iter,J,dp_fwd,dp_rev,Di,Pbin,Pvol,gray,beta,gnorm_p,gnorm_rho,seconds")
     end
     budget = dp_budget                      # negative ⇒ multiple of the first iteration's Δp_fwd
+    p_prev = nothing; ρ_prev = nothing      # previous accepted design, for backtracking
     for it in start_iter:start_iter+iters-1
         t0 = time()
         βi = βf(it)
         coldstart && (warm[1] = nothing; warm[2] = nothing)   # only accept cold-reproducible solutions
-        ev = evaluate_design(c, p, ρ; β=βi, βv, warm, βR, dp_budget=(budget < 0 ? Inf : budget))
+        # Evaluate; if Newton fails (no steady solution for this design), backtrack: halve the last
+        # step toward the previous design and retry, up to `max_backtrack` times.
+        ev = nothing
+        for bt in 0:max_backtrack
+            try
+                ev = evaluate_design(c, p, ρ; β=βi, βv, warm, βR, dp_budget=(budget < 0 ? Inf : budget))
+                break
+            catch err
+                (bt < max_backtrack && p_prev !== nothing) || rethrow()
+                println("[$tag it=$it] solve failed; backtracking step ($(bt+1)/$max_backtrack)")
+                p .= p_prev .+ 0.5 .* (p .- p_prev); ρ .= ρ_prev .+ 0.5 .* (ρ .- ρ_prev)
+                coldstart && (warm[1] = nothing; warm[2] = nothing)
+            end
+        end
         if budget < 0
             budget = -budget * ev.info.Δpf
             println("[$tag] dp_budget set to $(round(budget; sigdigits=4)) = $(-dp_budget) × initial Δp_fwd")
@@ -538,6 +552,7 @@ function adam_optimize!(c::DesignCache, p, ρ; iters=100, lr_p=0.004, lr_ρ=0.05
                 "|gρ|=$(round(norm(ev.gρ); sigdigits=3)) res=($(round(ev.info.resf; sigdigits=2)),$(round(ev.info.resr; sigdigits=2))) $(round(dt; digits=1))s")
         flush(stdout)
         p_eval = copy(p); ρ_eval = copy(ρ)                 # the design this row's J/info belong to
+        p_prev = copy(p); ρ_prev = copy(ρ)
         if plot_every > 0 && (it % plot_every == 0 || it == start_iter)
             fig = plot_design(c, ev.fields, ev.info;
                               title="$tag  iter $it   J=$(round(ev.J; sigdigits=5))   Di=Δp_rev/Δp_fwd=$(round(ev.info.Di; sigdigits=5))   Re=$(s.Re) Da=$(s.Da)")
