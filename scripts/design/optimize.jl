@@ -54,6 +54,7 @@ hist = adam_optimize!(c, p, ρ; iters, lr_p=getf("lr_p", 0.004), lr_ρ=getf("lr_
                       β=βsched, βv=getf("betav", 0.05), pixels_from, outdir,
                       plot_every=geti("plot_every", 1), tag, start_iter=start,
                       βR=getf("betaR", 0.0), dp_budget,
-                      harmonic_scaling=geti("harmonic_scaling", 1) == 1, adam_state)
+                      harmonic_scaling=geti("harmonic_scaling", 1) == 1, adam_state,
+                      coldstart=geti("coldstart", 0) == 1)
 println("done. best J=$(minimum(hist[:, 2])) at iter $(Int(hist[argmin(hist[:, 2]), 1]))")
 flush(stdout)

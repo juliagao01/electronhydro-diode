@@ -492,7 +492,8 @@ Projected Adam on (p, ρ). `β` may be a number or a function of the iteration
 function adam_optimize!(c::DesignCache, p, ρ; iters=100, lr_p=0.004, lr_ρ=0.05,
                         β=0.0, βv=0.0, pixels_from=1, outdir="out/design",
                         plot_every=1, tag="", start_iter=1, warm=Any[nothing, nothing],
-                        harmonic_scaling=true, βR=0.0, dp_budget=Inf, adam_state=nothing)
+                        harmonic_scaling=true, βR=0.0, dp_budget=Inf, adam_state=nothing,
+                        coldstart=false)
     # dp_budget: positive = absolute; negative = multiple of the first iteration's Δp_fwd (resolved once,
     # persisted in the checkpoints and restored on resume via a positive value)
     s = c.s
@@ -518,6 +519,7 @@ function adam_optimize!(c::DesignCache, p, ρ; iters=100, lr_p=0.004, lr_ρ=0.05
     for it in start_iter:start_iter+iters-1
         t0 = time()
         βi = βf(it)
+        coldstart && (warm[1] = nothing; warm[2] = nothing)   # only accept cold-reproducible solutions
         ev = evaluate_design(c, p, ρ; β=βi, βv, warm, βR, dp_budget=(budget < 0 ? Inf : budget))
         if budget < 0
             budget = -budget * ev.info.Δpf

@@ -345,3 +345,27 @@ constriction / pocket layout and none of the sub-cell detail (`results/clean/`).
 Going from four harmonics to two costs only 0.02–0.03; both smooth variants solve cleanly at I/ν = 80 with
 no branch trouble. A fabricable device with an elliptical obstacle and smooth walls therefore keeps
 ≈ 1.3 of the 1.58 and is the version to draw for a fabrication discussion (`results/clean_n2/`).
+
+## Two-harmonic chamber run to the iteration cap, then smoothed hard (2026-11-07)
+
+`clean_n2` continued in batches (Adam moments carried, I/ν = 60) to the 105-iteration cap: Di 1.253 →
+1.349 (it 91) → ≈ 1.35 (it 105); gains ≈ 1·10⁻³/step through batch 4, 4.7·10⁻⁴ and 6.3·10⁻⁴ in the
+last two, so the 4·10⁻⁴ rule was not met. **Branch drift:** the warm-started state 105 fails a cold solve
+at I/ν = 60 (it converges cold at 80, Di 1.360), i.e. the optimizer had tracked a branch unreachable
+from rest at its own operating current — the same failure mode as chamber80 beyond state 63. The
+optimizer now has a `coldstart=1` mode that resets the warm start every iteration so it can only
+report cold-reproducible solutions; a branch scan of states 45–105 and a cold-start convergence pass
+from the last reproducible state are the next stage.
+
+Smoothing the state-105 walls (1-2-1 passes), two-harmonic obstacle kept:
+
+| walls smoothed | Di at I/ν = 60 (cold) | at 80 (cold) |
+|---|---|---|
+| ×0 (state 105) | fails | 1.360 |
+| ×3 | 1.264 | fails |
+| ×6 | 1.223 | fails |
+| ×10 | 1.194 | fails |
+
+The smoothing cost is gentle (0.04 per tripling of passes), and the heavily smoothed shapes are
+well-behaved at I/ν = 60; at 80 the smoothed shapes have no cold-reachable steady solution, so the
+fabricable design should be specified at I/ν ≈ 60 (`results/clean_final/`).
