@@ -428,3 +428,8 @@ would the optimizer prefer a single connected channel? Checked on `smooth6_Re60`
 * Consequence for the parametrization: in this optimum the "obstacle" degrees of freedom are being used
   to sculpt a wall protrusion that the 10-point B-spline cannot make sharp enough on its own. A future
   run could drop the obstacle and give the upper wall more control points, or lower the wall bound.
+
+Figure `results/clean_final2/obstacle_figure.png` (`obstacle_figure.jl`) shows the geometry with the
+obstacle highlighted and the forward/reverse current fields with streamlines. For it the small hook the
+upper wall made above the outlet lip (two control points overshooting x = 3) was flattened
+(`smooth_corner.jl`, `smooth6c_Re60`): Di 1.234 vs 1.235, so the hook was cosmetic.

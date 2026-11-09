@@ -1,5 +1,5 @@
 # Annotated diagram of the chamber parametrization: leads, B-spline walls with control polygons,
-# Fourier obstacle — for the starting shape and for a saved optimized state.
+# Fourier obstacle: for the starting shape and for a saved optimized state.
 using ElectronHydro, JLD2, CairoMakie
 using ElectronHydro: wall_offset, fluid_polygon, obstacle_radius, bspline_sample
 
@@ -44,7 +44,7 @@ function panel!(ax, s, p; annotate=false)
         text!(ax, 2.0, 0.88; text="upper wall: clamped cubic B-spline,\n$(s.ncp) free control points (x,y)  ●   endpoints pinned at the lead lips  ■",
               align=(:center, :bottom), fontsize=13, color=:royalblue3)
         text!(ax, 2.0, -0.88; text="lower wall: same, mirrored", align=(:center, :top), fontsize=13, color=:firebrick3)
-        text!(ax, p[1], p[2] - 0.32; text="obstacle: r(θ) = R₀ + Σₙ aₙcos nθ + bₙsin nθ,  n ≤ $(s.nharm)\ncentre (x₀,y₀) free",
+        text!(ax, p[1], p[2] - 0.32; text="obstacle: r(θ) = R₀ + Σₙ aₙcos nθ + bₙsin nθ,  n ≤ $(s.nharm)\ncenter (x₀,y₀) free",
               align=(:center, :top), fontsize=13)
         text!(ax, 0.05, -0.95; text="box $(s.L)×$(s.Hbox), pixel grid $(s.n[1])×$(s.n[2]) (h = $(round(s.L/s.n[1]; digits=3)))\nfluid = polygon enclosed by the two walls + leads;\nsolid realised as Brinkman drag α(χ)u",
               align=(:left, :bottom), fontsize=11)

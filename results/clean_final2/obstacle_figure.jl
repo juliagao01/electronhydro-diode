@@ -1,5 +1,5 @@
 # Annotated figure answering "where is the obstacle?": geometry with the Fourier obstacle in its own
-# colour, and the forward / reverse current-density fields with streamlines and the measured flux split.
+# color, and the forward / reverse current-density fields with streamlines and the measured flux split.
 # Usage: julia scripts/design/obstacle_figure.jl <state.jld2> <out.png>
 using ElectronHydro, JLD2, Printf, CairoMakie, Gridap
 using ElectronHydro: fluid_polygon, obstacle_radius
@@ -15,7 +15,7 @@ ex, ey = VectorValue(1.0, 0.0), VectorValue(0.0, 1.0)
 uf = (g(cellavg(rf, ex)), g(cellavg(rf, ey))); ur = (g(cellavg(rr, ex)), g(cellavg(rr, ey)))
 spd(u) = sqrt.(u[1] .^ 2 .+ u[2] .^ 2)
 jmax = max(maximum(spd(uf)), maximum(spd(ur)))
-# flux split on the column through the obstacle centre
+# flux split on the column through the obstacle center
 ic = clamp(round(Int, (p[1] - c.xc[1]) / hx) + 1, 1, nx)
 fluid = g(χ)[ic, :] .< 0.5
 jo = clamp(round(Int, (p[2] - ys[1]) / hy) + 1, 1, ny)
@@ -34,13 +34,13 @@ fp = Point2f[(x, y) for (x, y) in fluid_polygon(s, p)]
 H = s.Hbox / 2
 lims = (0, s.L, -H - 0.1, H + 0.1)
 fig = Figure(size=(1100, 1250))
-Label(fig[0, 1:2], @sprintf("Where the obstacle is — %s, I/ν = %g, Di = %.3f", splitext(basename(ARGS[1]))[1], s.Re, rr.params.delta_p / rf.params.delta_p), fontsize=18, tellwidth=false)
-ax1 = Axis(fig[1, 1:2], aspect=DataAspect(), title="geometry: walls (grey) and the Fourier obstacle (orange)", limits=lims)
+Label(fig[0, 1:2], @sprintf("Where the obstacle is (%s), I/ν = %g, Di = %.3f", splitext(basename(ARGS[1]))[1], s.Re, rr.params.delta_p / rf.params.delta_p), fontsize=18, tellwidth=false)
+ax1 = Axis(fig[1, 1:2], aspect=DataAspect(), title="geometry: walls (gray) and the Fourier obstacle (orange)", limits=lims)
 poly!(ax1, Point2f[(0, -H), (s.L, -H), (s.L, H), (0, H)], color=:gray55)
 poly!(ax1, fp, color=:white, strokecolor=:black, strokewidth=1.2)
 poly!(ax1, oc, color=(:darkorange, 0.9), strokecolor=:black, strokewidth=1.2)
 vlines!(ax1, [c.xc[ic]], color=:red, linestyle=:dash, linewidth=1.5)
-text!(ax1, 1.1, -0.35; text=@sprintf("obstacle (orange): centre (%.2f, %.2f), R₀ = %.2f.\nIt touches the upper wall, which sits on its lower\nbound y = %.2f over x ∈ [2.2, 2.9]: one channel.", p[1], p[2], p[3], s.W/2 + 0.05), fontsize=12, align=(:left, :top))
+text!(ax1, 1.1, -0.35; text=@sprintf("obstacle (orange): center (%.2f, %.2f), R₀ = %.2f.\nIt touches the upper wall, which sits on its lower\nbound y = %.2f over x ∈ [2.2, 2.9]: one channel.", p[1], p[2], p[3], s.W/2 + 0.05), fontsize=12, align=(:left, :top))
 text!(ax1, c.xc[ic] + 0.04, H - 0.05; text="flux measured on this column", color=:red, fontsize=11, align=(:left, :top))
 arrows!(ax1, [0.3, 3.4], [0.0, 0.0], [0.35, 0.35], [0.0, 0.0], color=:black, linewidth=2, arrowsize=14)
 text!(ax1, 0.48, 0.07; text="I (forward)", fontsize=12, align=(:center, :bottom))
