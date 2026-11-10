@@ -18,8 +18,8 @@ for b in 2 3 4 5 6 7 8; do
   $J scripts/design/optimize.jl $tag geom=chamber nx=160 ny=80 nharm=2 Re=60 iters=15 pixels_from=1000 betaR=2.0 lr_p=0.008 gap=$gap betag=$betag resume=$last >> out/$tag/run.log 2>&1 || { echo "BATCH $b FAILED" >> $log; break; }
 done
 last=$(ls out/$tag/state_*.jld2 | sort | tail -1); n=$(echo $last | sed -E 's/.*state_0*([0-9]+).jld2/\1/')
-echo "STAGE scan 5..$n" >> $log
-$J scripts/design/branch_scan.jl $tag 5 $n > out/$tag/scan.log 2>&1
+echo "STAGE sparse scan (every 5th state over the last 40) to $n" >> $log
+i0=$(( n > 40 ? n - 40 : 5 )); $J scripts/design/branch_scan.jl $tag $i0 $n 5 > out/$tag/scan.log 2>&1
 # last cold-reproducible state (scan prints "cold Di=" for successes, "FAILED" otherwise)
 good=$(grep "cold Di=" out/$tag/scan.log | tail -1 | awk '{print $2}')
 echo "last cold-reproducible state: $good" >> $log

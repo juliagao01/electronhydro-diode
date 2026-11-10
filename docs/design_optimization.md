@@ -433,3 +433,25 @@ Figure `results/clean_final2/obstacle_figure.png` (`obstacle_figure.jl`) shows t
 obstacle highlighted and the forward/reverse current fields with streamlines. For it the small hook the
 upper wall made above the outlet lip (two control points overshooting x = 3) was flattened
 (`smooth_corner.jl`, `smooth6c_Re60`): Di 1.234 vs 1.235, so the hook was cosmetic.
+
+## Minimum obstacle–wall clearance (`gap_chain.sh`, `tighten_chain.sh`, 2026-11-09/10)
+
+Question from the group: the optimum has the obstacle fused to the wall; require a minimum clearance
+(0.1 or 0.2) between obstacle and walls. Implemented as a penalty βg·mean(max(0, gap − d)²) over 72
+boundary samples of the signed distance d to the wall polygon (`obstacle_clearance`, `gap_penalty`,
+ForwardDiff gradient checked against FD to 1e-11; `check_gap.jl`). Two-harmonic obstacle, I/ν = 60,
+Δp_fwd budget 1.3× the start, from the symmetric circle-in-a-box start.
+
+| run | gap | βg | converged at | Di (cold) | clearance | current below obstacle (fwd / rev) |
+|---|---|---|---|---|---|---|
+| `gap01` | 0.1 | 200 | state 90 | 1.237 | 0.077 | 98% / 95% |
+| `gap01t` (resumed from gap01 state 90) | 0.1 | 2000 | state 60 | 1.227 | 0.094 | 97% / 94% |
+| unconstrained smoothed (`smooth6c`) | — | — | — | 1.234 | 0 (touching) | 99% / 98% |
+
+Both constrained runs are cold-reproducible at every scanned state (gap01 50–90, gap01t 30–60).
+Result: the constraint costs essentially nothing (1.227 vs 1.234) because the optimizer rebuilds
+the same single-channel lip a different way: the obstacle grows (R₀ 0.37 vs 0.20) and the upper
+wall curls over it as a hood, leaving a thin passage above that carries 3–6 % of the current. The
+realized clearance sits just under the target because the penalty is quadratic (0.094 at βg = 2000).
+The lower wall carries a small cusp near x = 2.3 (a single control point) that a smoothing pass
+would remove. A gap = 0.2 run (`gap02`, βg = 2000) follows.

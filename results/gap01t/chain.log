@@ -1,0 +1,11 @@
+START gap01t gap=0.1 Mon Nov  9 22:10:36 MST 2026
+BATCH 1 done: last=out/gap01t/state_0015.jld2 mean|ΔJ|=1.121e-02 Mon Nov  9 22:44:27 MST 2026
+BATCH 2 done: last=out/gap01t/state_0030.jld2 mean|ΔJ|=2.767e-03 Mon Nov  9 23:10:24 MST 2026
+BATCH 3 done: last=out/gap01t/state_0045.jld2 mean|ΔJ|=1.200e-03 Mon Nov  9 23:29:14 MST 2026
+BATCH 4 done: last=out/gap01t/state_0060.jld2 mean|ΔJ|=3.407e-04 Tue Nov 10 00:56:58 MST 2026
+CONVERGED at out/gap01t/state_0060.jld2
+STAGE scan 5..60
+STAGE sparse scan 30..60 step 5
+last cold-reproducible state: 60
+FINAL Di: state  60  warm-run Di=1.2274  cold Di=1.2274  Δp=(21.942, 26.932)
+gap01t DONE Tue Nov 10 01:42:59 MST 2026
