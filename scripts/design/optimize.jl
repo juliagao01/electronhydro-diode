@@ -25,11 +25,13 @@ p = default_shape(s)
 ρ = zeros(length(c.xc))
 start = 1
 adam_state = nothing
+p_prev = nothing; ρ_prev = nothing
 dp_budget = getf("dp_budget", Inf)
 if haskey(args, "resume")
     st = load(args["resume"])
     if haskey(st, "p_next")                   # new-style checkpoint: continue from the post-step state
         p .= st["p_next"]; ρ .= st["ρ_next"]
+        p_prev = copy(st["p"]); ρ_prev = copy(st["ρ"])     # the evaluated design solved: backtrack target
         st["budget"] > 0 && !isinf(st["budget"]) && (dp_budget = st["budget"]; println("budget restored: $dp_budget"))
     else                                      # old-style: p is pre-step; the resumed iteration redoes that step
         p .= st["p"]; ρ .= st["ρ"]
@@ -57,6 +59,6 @@ hist = adam_optimize!(c, p, ρ; iters, lr_p=getf("lr_p", 0.004), lr_ρ=getf("lr_
                       βR=getf("betaR", 0.0), dp_budget,
                       harmonic_scaling=geti("harmonic_scaling", 1) == 1, adam_state,
                       coldstart=geti("coldstart", 0) == 1,
-                      gap=getf("gap", 0.0), βg=getf("betag", 200.0))
+                      gap=getf("gap", 0.0), βg=getf("betag", 200.0), p_prev, ρ_prev)
 println("done. best J=$(minimum(hist[:, 2])) at iter $(Int(hist[argmin(hist[:, 2]), 1]))")
 flush(stdout)

@@ -497,7 +497,10 @@ function adam_optimize!(c::DesignCache, p, ρ; iters=100, lr_p=0.004, lr_ρ=0.05
                         β=0.0, βv=0.0, pixels_from=1, outdir="out/design",
                         plot_every=1, tag="", start_iter=1, warm=Any[nothing, nothing],
                         harmonic_scaling=true, βR=0.0, dp_budget=Inf, adam_state=nothing,
-                        coldstart=false, max_backtrack=4, gap=0.0, βg=0.0)
+                        coldstart=false, max_backtrack=4, gap=0.0, βg=0.0,
+                        p_prev=nothing, ρ_prev=nothing)
+    # p_prev/ρ_prev: a design known to solve (e.g. the checkpoint's evaluated design on resume), so the
+    # first iteration of a resumed batch can backtrack instead of aborting on a Newton failure.
     # dp_budget: positive = absolute; negative = multiple of the first iteration's Δp_fwd (resolved once,
     # persisted in the checkpoints and restored on resume via a positive value)
     s = c.s
@@ -520,7 +523,8 @@ function adam_optimize!(c::DesignCache, p, ρ; iters=100, lr_p=0.004, lr_ρ=0.05
         println(io, "iter,J,dp_fwd,dp_rev,Di,Pbin,Pvol,gray,beta,gnorm_p,gnorm_rho,seconds,clear")
     end
     budget = dp_budget                      # negative ⇒ multiple of the first iteration's Δp_fwd
-    p_prev = nothing; ρ_prev = nothing      # previous accepted design, for backtracking
+    p_prev = p_prev === nothing ? nothing : copy(p_prev)   # previous accepted design, for backtracking
+    ρ_prev = ρ_prev === nothing ? nothing : copy(ρ_prev)
     for it in start_iter:start_iter+iters-1
         t0 = time()
         βi = βf(it)

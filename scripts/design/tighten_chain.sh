@@ -9,8 +9,13 @@ J="julia --heap-size-hint=1200M --project"
 mkdir -p out/$tag
 log=out/$tag/chain.log
 echo "START $tag gap=$gap $(date)" >> $log
-$J scripts/design/optimize.jl $tag geom=chamber nx=160 ny=80 nharm=2 Re=60 iters=15 pixels_from=1000 betaR=2.0 dp_budget=$dpb lr_p=0.008 gap=$gap betag=$betag $init > out/$tag/run.log 2>&1 || { echo "BATCH 1 FAILED" >> $log; }
-for b in 2 3 4 5 6 7 8; do
+if [ -n "$RESUME" ]; then
+  echo "resuming from $RESUME" >> $log
+  $J scripts/design/optimize.jl $tag geom=chamber nx=160 ny=80 nharm=2 Re=60 iters=15 pixels_from=1000 betaR=2.0 lr_p=0.008 gap=$gap betag=$betag resume=$RESUME >> out/$tag/run.log 2>&1 || { echo "RESUME BATCH FAILED" >> $log; }
+else
+  $J scripts/design/optimize.jl $tag geom=chamber nx=160 ny=80 nharm=2 Re=60 iters=15 pixels_from=1000 betaR=2.0 dp_budget=$dpb lr_p=0.008 gap=$gap betag=$betag $init > out/$tag/run.log 2>&1 || { echo "BATCH 1 FAILED" >> $log; }
+fi
+for b in 2 3 4 5 6 7 8 9; do
   last=$(ls out/$tag/state_*.jld2 2>/dev/null | sort | tail -1); [ -z "$last" ] && break
   rate=$(tail -n 11 out/$tag/history.csv | awk -F, 'NR>1{d=$2-prev; if(d<0)d=-d; s+=d; n++} {prev=$2} END{if(n>0) printf "%.3e", s/n; else print 1}')
   echo "BATCH $((b-1)) done: last=$last mean|ΔJ|=$rate $(date)" >> $log
