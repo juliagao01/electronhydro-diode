@@ -11,6 +11,11 @@ g(v) = reshape(v, nx, ny)
 cellavg(r, e) = collect(Gridap.CellData.get_array(∫(r.uh ⋅ e) * c.dΩ)) ./ c.area
 rf = ElectronHydro.solve_density(c, χ, "left", "right", nothing)
 rr = ElectronHydro.solve_density(c, χ, "right", "left", nothing)
+# four-terminal D: mean pressure over the lead cross-sections at mid-lead (x = 0.5 and L - 0.5)
+using Statistics; using Gridap: Point
+section_mean(ph, x) = mean(ph(Point(x, y)) for y in range(-0.4s.W, 0.4s.W; length=17))
+xl, xr = 0.5, s.L - 0.5
+Dprobe = (section_mean(rr.ph, xr) - section_mean(rr.ph, xl)) / (section_mean(rf.ph, xl) - section_mean(rf.ph, xr))
 ex, ey = VectorValue(1.0, 0.0), VectorValue(0.0, 1.0)
 uf = (g(cellavg(rf, ex)), g(cellavg(rf, ey))); ur = (g(cellavg(rr, ex)), g(cellavg(rr, ey)))
 spd(u) = sqrt.(u[1] .^ 2 .+ u[2] .^ 2)
@@ -34,7 +39,7 @@ fp = Point2f[(x, y) for (x, y) in fluid_polygon(s, p)]
 H = s.Hbox / 2
 lims = (0, s.L, -H - 0.1, H + 0.1)
 fig = Figure(size=(1100, 1250))
-Label(fig[0, 1:2], @sprintf("Where the obstacle is (%s), I/ν = %g, Δp forward = %.2f, Δp reverse = %.2f", splitext(basename(ARGS[1]))[1], s.Re, rf.params.delta_p, rr.params.delta_p), fontsize=18, tellwidth=false)
+Label(fig[0, 1:2], @sprintf("%s, I/ν = %g:  D = Δp reverse / Δp forward = %.3f at the contacts, %.3f between mid-lead probes (x = %g, %g)", splitext(basename(ARGS[1]))[1], s.Re, rr.params.delta_p / rf.params.delta_p, Dprobe, xl, xr), fontsize=18, tellwidth=false)
 ax1 = Axis(fig[1, 1:2], aspect=DataAspect(), title="geometry: walls (gray) and the Fourier obstacle (orange)", limits=lims)
 poly!(ax1, Point2f[(0, -H), (s.L, -H), (s.L, H), (0, H)], color=:gray55)
 poly!(ax1, fp, color=:white, strokecolor=:black, strokewidth=1.2)
@@ -50,7 +55,7 @@ text!(ax1, 0.48, 0.07; text="I (forward)", fontsize=12, align=(:center, :bottom)
 for (row, (u, lab, dp, sp)) in enumerate(((uf, "forward (left → right)", rf.params.delta_p, sf),
                                            (ur, "reverse (right → left)", rr.params.delta_p, sr)))
     ax = Axis(fig[row+1, 1], aspect=DataAspect(), limits=lims,
-              title=@sprintf("|j| %s   Δp = %.2f   current below the obstacle: %.0f%%, above: %.0f%%", lab, dp, sp[2], sp[1]))
+              title=@sprintf("|j| %s   current below the obstacle: %.0f%%, above: %.0f%%", lab, sp[2], sp[1]))
     hm = heatmap!(ax, xs, ys, spd(u); colormap=:viridis, colorrange=(0, jmax))
     contour!(ax, xs, ys, g(χ); levels=[0.5], color=:white, linewidth=1.0)
     # streamlines from an interpolated field

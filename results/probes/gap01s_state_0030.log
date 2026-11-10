@@ -1,0 +1,6 @@
+contacts (x = 0 and 4):      Δp_fwd=19.673 Δp_rev=21.951  D=1.1158
+probes at x = 0.50 and 3.50:    Δp_fwd=9.145 Δp_rev=11.256  D=1.2309
+probes at x = 0.25 and 3.75:    Δp_fwd=10.943 Δp_rev=13.183  D=1.2046
+probes at x = 0.75 and 3.25:    Δp_fwd=7.849 Δp_rev=9.620  D=1.2257
+probes at x = 1.00 and 3.00:    Δp_fwd=4.780 Δp_rev=6.555  D=1.3714
+PROBESDONE

@@ -553,3 +553,25 @@ at x = 2.3 to 2.6 that the reverse jet has to clear. Summary of the smoothing co
 | clearance 0.1 and smooth junctions (this run) | 1.116 | 19.67 / 21.95 |
 
 Figures: `results/gap01s/obstacle_figure.png`, `diagram.png`.
+
+## Where Δp is measured (`probe_dp.jl`, 2026-11-10)
+
+The solver imposes the current and reports Δp as the Lagrange multiplier on the source face (a
+uniform pressure over the contact) with the drain face at the "do nothing" datum, so every Δp above
+is contact to contact over the full 4 x 2 box. That includes the leads' Poiseuille drop and a large
+entrance drop at the faces themselves, both of which are reciprocal and dilute D = Δp_rev / Δp_fwd.
+`probe_dp.jl` re-solves and takes the mean pressure over the lead cross-section at probe planes:
+
+| design | contacts (x = 0, 4) | probes x = 0.25, 3.75 | probes x = 0.5, 3.5 | probes x = 0.75, 3.25 | junctions x = 1, 3 |
+|---|---|---|---|---|---|
+| `smooth6c` (no constraints) | 27.81 / 34.32, D 1.234 | 1.322 | 18.52 / 23.90, D 1.290 | 1.215 | 1.416 |
+| `gap01t` (clearance 0.1) | 21.94 / 26.93, D 1.227 | 1.371 | 11.79 / 16.51, D 1.400 | 1.363 | 1.452 |
+| `gap01s` (clearance 0.1, smooth) | 19.67 / 21.95, D 1.116 | 1.205 | 9.15 / 11.26, D 1.231 | 1.226 | 1.371 |
+
+Roughly half of the contact Δp_fwd is lost within 0.5 of the faces. With mid-lead probes
+(x = 0.5 and 3.5, the user's suggestion) D rises by 0.06 to 0.17, and the ordering changes: the
+clearance-constrained `gap01t` (1.400) beats the unconstrained `smooth6c` (1.290), because the
+optimizer maximized the contact ratio, not the probe ratio. The figure title now shows both. The
+probe-based ratio can be made the objective directly: the cross-section mean of p is linear in the
+state, so the adjoint right-hand side changes from the multiplier's unit vector to the averaging
+vector (not done yet).
