@@ -1,0 +1,18 @@
+START gap02 gap=0.2 Tue Nov 10 01:43:00 MST 2026
+BATCH 1 done: last=out/gap02/state_0015.jld2 mean|ΔJ|=1.492e-02 Tue Nov 10 02:07:27 MST 2026
+BATCH 2 FAILED
+STAGE sparse scan (every 5th state over the last 40) to 15
+RESTART after resume failure Tue Nov 10 02:18:11 MST 2026
+START gap02 gap=0.2 Tue Nov 10 02:18:11 MST 2026
+resuming from out/gap02/state_0015.jld2
+RESUME BATCH FAILED
+BATCH 1 done: last=out/gap02/state_0015.jld2 mean|ΔJ|=1.492e-02 Tue Nov 10 03:01:54 MST 2026
+RESTART with I-continuation Tue Nov 10 03:02:29 MST 2026
+START gap02 gap=0.2 Tue Nov 10 03:02:29 MST 2026
+resuming from out/gap02/state_0015.jld2
+BATCH 1 done: last=out/gap02/state_0030.jld2 mean|ΔJ|=5.730e-04 Tue Nov 10 03:24:47 MST 2026
+CONVERGED at out/gap02/state_0030.jld2
+STAGE sparse scan (every 5th state over the last 40) to 30
+last cold-reproducible state: 30
+FINAL Di: state  30  warm-run Di=1.0452  cold Di=1.0452  Δp=(17.951, 18.763)
+gap02 DONE Tue Nov 10 03:57:37 MST 2026

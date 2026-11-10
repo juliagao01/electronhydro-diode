@@ -454,4 +454,16 @@ the same single-channel lip a different way: the obstacle grows (R₀ 0.37 vs 0.
 wall curls over it as a hood, leaving a thin passage above that carries 3–6 % of the current. The
 realized clearance sits just under the target because the penalty is quadratic (0.094 at βg = 2000).
 The lower wall carries a small cusp near x = 2.3 (a single control point) that a smoothing pass
-would remove. A gap = 0.2 run (`gap02`, βg = 2000) follows.
+would remove.
+
+**gap = 0.2 from the symmetric start (`gap02`, βg = 2000):** stalled at state 30 with **Di 1.045**,
+clearance 0.31 (not even on the constraint), cold-reproducible at every scanned state. This one is a
+genuinely different regime: the obstacle sits free in mid-chamber and the current splits around it
+(79 % / 21 % below/above forward, 57 % / 43 % reverse), i.e. a true two-channel device, and it rectifies
+almost nothing. Two technical notes from this run: (i) its state 15 had no cold-reachable steady
+solution, which killed two resume attempts; fixed by (a) seeding the backtracking with the
+checkpoint's evaluated design on resume and (b) a continuation-in-current fallback in `solve_density`
+(I/4 → I/2 → 3I/4 → I, warm-chained) when a cold Newton start fails; with it every state 5–30 solves
+"cold". (ii) The slow-progress stop (mean |ΔJ| < 1e-3) fired on a plateau, not an optimum. A second
+gap = 0.2 run (`gap02b`) starts from the hooded gap01t optimum instead, to measure what the larger
+clearance actually costs a design that already rectifies.
