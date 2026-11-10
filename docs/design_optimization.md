@@ -465,5 +465,22 @@ solution, which killed two resume attempts; fixed by (a) seeding the backtrackin
 checkpoint's evaluated design on resume and (b) a continuation-in-current fallback in `solve_density`
 (I/4 → I/2 → 3I/4 → I, warm-chained) when a cold Newton start fails; with it every state 5–30 solves
 "cold". (ii) The slow-progress stop (mean |ΔJ| < 1e-3) fired on a plateau, not an optimum. A second
-gap = 0.2 run (`gap02b`) starts from the hooded gap01t optimum instead, to measure what the larger
+gap = 0.2 run (`gap02b`) was started from the hooded gap01t optimum instead, to measure what the larger
 clearance actually costs a design that already rectifies.
+
+**gap = 0.2 from the hooded optimum (`gap02b`, βg = 2000, same Δp budget):** the penalty opened the
+hood to clearance 0.21 within 15 iterations and the diodicity went from 1.227 to **1.000** (Δp 19.20 /
+19.20). Two more iterations on that reciprocal plateau (Di 1.0006, |∇J| ≈ 0.8, mostly penalty) each
+needed backtracking plus the continuation ramp and took 30–60+ min under swapping; the run was stopped
+by hand at iteration 18 (`results/gap02b/`, resumable from state 17). Conclusion of the clearance study:
+
+| clearance required | best Di found (I/ν = 60) | layout |
+|---|---|---|
+| none | 1.234 | obstacle fused to the top wall, one channel |
+| 0.1 | 1.227 | hooded obstacle, thin dead passage above, one effective channel |
+| 0.2 | ≤ 1.05 (two starts) | free mid-chamber obstacle, split flow, nearly reciprocal |
+
+A gap of 0.1 (a third of the lead width) is free; a gap of 0.2 (two thirds of the lead width) is
+incompatible with the single-channel lip mechanism in this parametrization, and the split-flow
+alternative barely rectifies. The lead width W = 0.3 sets the scale: once the passage over the obstacle
+is comparable to the lead, it carries a real share of the current and the asymmetry is short-circuited.
