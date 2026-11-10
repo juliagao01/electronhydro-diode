@@ -2,6 +2,7 @@
 #   julia --project scripts/design/optimize.jl <tag> [key=value ...]
 # keys: nx ny nharm Re Da iters lr_p lr_rho pixels_from beta0 beta1 betav resume=<state.jld2> plot_every
 #       gap=<min obstacle–wall clearance> betag=<its penalty weight, default 200>
+#       overhang=<how far wall control points may pass the lead junctions in x, default 0.2; 0 = smooth junctions>
 using ElectronHydro, JLD2, Printf, LinearAlgebra
 
 args = Dict{String,String}()
@@ -17,9 +18,10 @@ s = get(args, "geom", "channel") == "chamber" ?
                 Re=getf("Re", 80.0), Da=getf("Da", 1.0)) :
     DesignSpec(n=(geti("nx", 120), geti("ny", 60)), nharm=geti("nharm", 12),
                Re=getf("Re", 50.0), Da=getf("Da", 1.0))
+ElectronHydro.OVERHANG[] = getf("overhang", 0.2)
 c = DesignCache(s)
 outdir = joinpath("out", tag)
-println("spec: ", s); println("cells=$(length(c.xc)) h=$(ElectronHydro.hcell(s)) nshape=$(ElectronHydro.nshape(s)) I=$(c.I) γ=$(c.γ)")
+println("spec: ", s, " overhang=", ElectronHydro.OVERHANG[]); println("cells=$(length(c.xc)) h=$(ElectronHydro.hcell(s)) nshape=$(ElectronHydro.nshape(s)) I=$(c.I) γ=$(c.γ)")
 
 p = default_shape(s)
 ρ = zeros(length(c.xc))

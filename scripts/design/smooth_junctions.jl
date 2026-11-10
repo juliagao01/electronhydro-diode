@@ -7,11 +7,15 @@
 # The fold follows y = y_lip + (y_i - y_lip) * t^γ with t the normalized distance from the lip, so γ = 1
 # is a straight ramp and γ < 1 hugs the original wall longer (keeps more of the passage under the
 # obstacle open) before turning into the lip.
-# Usage: julia scripts/design/smooth_junctions.jl <in.jld2> <out.jld2> [γ=0.5]
+# With a fourth argument `gap`, the obstacle center is then nudged away from its nearest wall point
+# until the minimum obstacle-wall clearance is at least `gap` (the penalty in the optimizer only
+# approaches the target from below, so a gap=0.1 run typically ends near 0.094).
+# Usage: julia scripts/design/smooth_junctions.jl <in.jld2> <out.jld2> [γ=0.5] [gap=0]
 using ElectronHydro, JLD2, Printf
 st = load(ARGS[1]); s = st["spec"]; p = copy(st["p"])
 ncp, w2, δ = s.ncp, s.W / 2, 0.05
 γ = length(ARGS) >= 3 ? parse(Float64, ARGS[3]) : 0.5
+gap = length(ARGS) >= 4 ? parse(Float64, ARGS[4]) : 0.0
 for k in 1:2
     o = ElectronHydro.wall_offset(s, k)
     w = reshape(view(p, o+1:o+2ncp), 2, ncp)
@@ -39,6 +43,19 @@ for k in 1:2
     println(name, " after:  x=", round.(w[1, :]; digits=3), " y=", round.(w[2, :]; digits=3))
 end
 lo, hi = shape_bounds(s); ElectronHydro.project_shape!(p, s, lo, hi)
+if gap > 0
+    nθ = 144
+    for it in 1:20
+        ds = obstacle_clearance(s, p; nθ)
+        clr, i = findmin(ds)
+        clr >= gap && break
+        θ = range(0, 2π; length=nθ + 1)[i]
+        step = gap - clr + 0.002                   # move the center away from the nearest wall point
+        p[1] -= step * cos(θ); p[2] -= step * sin(θ)
+        ElectronHydro.project_shape!(p, s, lo, hi)
+        println(@sprintf("  clearance %.4f < %.3f at θ=%.0f°: center moved by %.4f to (%.3f, %.3f)", clr, gap, rad2deg(θ), step, p[1], p[2]))
+    end
+end
 c = DesignCache(s)
 ev = evaluate_design(c, p, zeros(length(c.xc)); need_grad=false)
 println(@sprintf("I/ν=%g  Δp_fwd=%.3f Δp_rev=%.3f  Di=%.4f  clearance=%.3f", s.Re, ev.info.Δpf, ev.info.Δpr, ev.info.Di, minimum(obstacle_clearance(s, p))))

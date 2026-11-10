@@ -70,6 +70,10 @@ function rect_path(xa, xb, w2, h2, m)
     pts
 end
 
+"""How far (in x) wall control points may sit past the lead junctions. 0.2 reproduces every run up to
+2026-11-10; 0 forbids overhang, so the walls meet the lips smoothly (set by optimize.jl `overhang=`)."""
+const OVERHANG = Ref(0.2)
+
 function shape_bounds(s::ChamberSpec)
     hx, hy = hcell(s)
     lo = fill(-Inf, nshape(s)); hi = fill(Inf, nshape(s))
@@ -83,7 +87,7 @@ function shape_bounds(s::ChamberSpec)
     for k in 1:2
         o = wall_offset(s, k)
         for i in 1:s.ncp
-            lo[o+2i-1], hi[o+2i-1] = s.xa - 0.2, s.xb + 0.2        # x: may overhang the lead junctions a little
+            lo[o+2i-1], hi[o+2i-1] = s.xa - OVERHANG[], s.xb + OVERHANG[]   # x: may overhang the lead junctions
             if k == 1
                 lo[o+2i], hi[o+2i] = s.W / 2 + 0.05, s.Hbox / 2 - 2hy   # upper wall stays above the lead lip
             else

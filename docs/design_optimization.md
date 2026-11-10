@@ -509,3 +509,24 @@ x = 3 that the jet used to expand into) is gone. Smooth junctions are a real con
 design, not a cosmetic one: the lower-right overhang was part of the nozzle/diffuser pair. A fair
 comparison would re-optimize with the overhang bound set to zero rather than editing the final design.
 Figures: `smooth6j_figure.png`, `smooth6j_straight_figure.png` in `results/clean_final2/`.
+
+### The clearance-constrained design does not survive the fold either (2026-11-10)
+
+The same fold applied to the gap = 0.1 optimum (`out/gap01t/state_0060`, Di 1.227, clearance 0.094),
+with a final nudge of the obstacle center so the minimum clearance is at least 0.1
+(`smooth_junctions.jl <in> <out> gamma 0.1`):
+
+| design | fold | clearance | dp_fwd | dp_rev | Di | current over the obstacle |
+|---|---|---|---|---|---|---|
+| `gap01t/state_0060` | none | 0.094 | 21.94 | 26.93 | 1.227 | 3 to 6% |
+| `gap01t/smoothj_Re60` | gamma = 0.5, nudge 0.008 | 0.102 | 23.63 | 24.48 | 1.036 | 8% both ways |
+| `gap01t/smoothj_straight_Re60` | gamma = 1, nudge 0.026 | 0.101 | 29.71 | 30.57 | 1.029 | |
+
+In that design the hood over the obstacle vented through a slot past the outlet lip (upper control
+points at x = 3.15 and 3.2 at the wall bound y = 0.2). Folding them onto the lip opens the top passage
+straight into the outlet, the reverse flow slips around the obstacle, and the asymmetry is gone. Both
+optima used the overhang as part of the mechanism, so smooth junctions have to be imposed during the
+optimization, not after it. `shape_bounds` now takes the overhang from `ElectronHydro.OVERHANG[]`
+(default 0.2, every earlier run), set by `optimize.jl overhang=` and `OVERHANG=` in `tighten_chain.sh`.
+Run `gap01s`: gap 0.1, betag 2000, overhang 0, initialized from `gap01t/smoothj_Re60` (started
+2026-11-10, results below when it finishes).
