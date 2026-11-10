@@ -34,7 +34,7 @@ fp = Point2f[(x, y) for (x, y) in fluid_polygon(s, p)]
 H = s.Hbox / 2
 lims = (0, s.L, -H - 0.1, H + 0.1)
 fig = Figure(size=(1100, 1250))
-Label(fig[0, 1:2], @sprintf("Where the obstacle is (%s), I/ν = %g, Di = %.3f", splitext(basename(ARGS[1]))[1], s.Re, rr.params.delta_p / rf.params.delta_p), fontsize=18, tellwidth=false)
+Label(fig[0, 1:2], @sprintf("Where the obstacle is (%s), I/ν = %g, Δp forward = %.2f, Δp reverse = %.2f", splitext(basename(ARGS[1]))[1], s.Re, rf.params.delta_p, rr.params.delta_p), fontsize=18, tellwidth=false)
 ax1 = Axis(fig[1, 1:2], aspect=DataAspect(), title="geometry: walls (gray) and the Fourier obstacle (orange)", limits=lims)
 poly!(ax1, Point2f[(0, -H), (s.L, -H), (s.L, H), (0, H)], color=:gray55)
 poly!(ax1, fp, color=:white, strokecolor=:black, strokewidth=1.2)
