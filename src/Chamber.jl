@@ -233,6 +233,28 @@ function signed_distance(poly, polyv, x, y)
     inside ? d : -d
 end
 
+"""
+    obstacle_clearance(s, p; nθ) -> Vector
+
+Signed distance from nθ points on the obstacle boundary to the wall polygon (positive = inside the
+fluid). Its minimum is the clearance between obstacle and walls. Differentiable in p (ForwardDiff).
+"""
+function obstacle_clearance(s::ChamberSpec, p::AbstractVector{T}; nθ=72) where {T}
+    poly = fluid_polygon(s, p)
+    polyv = [(ForwardDiff.value(q[1]), ForwardDiff.value(q[2])) for q in poly]
+    x0, y0 = p[1], p[2]
+    ds = Vector{T}(undef, nθ)
+    for (i, θ) in enumerate(range(0, 2π; length=nθ + 1)[1:nθ])
+        r = obstacle_radius(s, p, θ)
+        ds[i] = signed_distance(poly, polyv, x0 + r * cos(θ), y0 + r * sin(θ))
+    end
+    ds
+end
+
+"""Mean squared violation of a minimum obstacle–wall clearance `gap`: Σ max(0, gap − d)² / nθ."""
+gap_penalty(s::ChamberSpec, p, gap; nθ=72) = sum(d -> max(zero(d), gap - d)^2, obstacle_clearance(s, p; nθ)) / nθ
+gap_penalty(s::AbstractDesignSpec, p, gap; nθ=72) = zero(eltype(p))
+
 function geom_density(s::ChamberSpec, p::AbstractVector{T}, xc, yc) where {T}
     hx, hy = hcell(s)
     ε = s.eps_cells * sqrt(hx * hy)

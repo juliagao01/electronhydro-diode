@@ -371,7 +371,8 @@ gradient w.r.t. the shape vector `p` and the raw pixel field `ρ`.
 `warm` is a 2-vector of previous solutions (or nothing) used to warm-start Newton.
 """
 function evaluate_design(c::DesignCache, p, ρ; β=0.0, βv=0.0, warm=Any[nothing, nothing],
-                         need_grad=true, ftol=1e-10, βR=0.0, dp_budget=Inf)
+                         need_grad=true, ftol=1e-10, βR=0.0, dp_budget=Inf, gap=0.0, βg=0.0)
+    # gap/βg: minimum obstacle–wall clearance, enforced by the quadratic penalty βg·gap_penalty (chamber only)
     s = c.s
     χgeom = geom_density(s, p, c.xc, c.yc)
     ρm = ρ .* c.mask
@@ -399,7 +400,8 @@ function evaluate_design(c::DesignCache, p, ρ; β=0.0, βv=0.0, warm=Any[nothin
     Pvol = sum(c.area .* χpix) / Ad
     # forward-resistance budget: quadratic hinge on log(Δp_fwd / dp_budget) (0 when Δp_fwd ≤ budget)
     hR = max(0.0, log(Δpf) - log(dp_budget))
-    J = log(Δpf) - log(Δpr) + β * Pbin + βv * Pvol + βR * hR^2
+    Pgap = gap > 0 ? gap_penalty(s, p, gap) : 0.0
+    J = log(Δpf) - log(Δpr) + β * Pbin + βv * Pvol + βR * hR^2 + βg * Pgap
 
     gp = zeros(length(p)); gρ = zeros(length(ρ))
     if need_grad
@@ -411,10 +413,12 @@ function evaluate_design(c::DesignCache, p, ρ; β=0.0, βv=0.0, warm=Any[nothin
         gρ[.!c.mask] .= 0.0
         wg = gχ .* (1 .- χpix)
         gp = ForwardDiff.gradient(pp -> dot(wg, geom_density(s, pp, c.xc, c.yc)), p)
+        gap > 0 && (gp .+= βg .* ForwardDiff.gradient(pp -> gap_penalty(s, pp, gap), p))
     end
+    clear = s isa ChamberSpec ? minimum(obstacle_clearance(s, p)) : NaN
 
     gray = sum(c.area .* (χ .* (1 .- χ) .> 0.09)) / sum(c.area)   # fraction of cells with 0.1<χ<0.9
-    info = (; Δpf, Δpr, Di=Δpr / Δpf, Pbin, Pvol, gray, hR,
+    info = (; Δpf, Δpr, Di=Δpr / Δpf, Pbin, Pvol, gray, hR, Pgap, clear,
             resf=rf.resnorm, resr=rr.resnorm,
             massf=(rf.params.source_current, rf.params.drain_current),
             massr=(rr.params.source_current, rr.params.drain_current))
@@ -493,7 +497,7 @@ function adam_optimize!(c::DesignCache, p, ρ; iters=100, lr_p=0.004, lr_ρ=0.05
                         β=0.0, βv=0.0, pixels_from=1, outdir="out/design",
                         plot_every=1, tag="", start_iter=1, warm=Any[nothing, nothing],
                         harmonic_scaling=true, βR=0.0, dp_budget=Inf, adam_state=nothing,
-                        coldstart=false, max_backtrack=4)
+                        coldstart=false, max_backtrack=4, gap=0.0, βg=0.0)
     # dp_budget: positive = absolute; negative = multiple of the first iteration's Δp_fwd (resolved once,
     # persisted in the checkpoints and restored on resume via a positive value)
     s = c.s
@@ -513,7 +517,7 @@ function adam_optimize!(c::DesignCache, p, ρ; iters=100, lr_p=0.004, lr_ρ=0.05
     hist = Float64[]
     histfile = joinpath(outdir, "history.csv")
     isfile(histfile) || open(histfile, "w") do io
-        println(io, "iter,J,dp_fwd,dp_rev,Di,Pbin,Pvol,gray,beta,gnorm_p,gnorm_rho,seconds")
+        println(io, "iter,J,dp_fwd,dp_rev,Di,Pbin,Pvol,gray,beta,gnorm_p,gnorm_rho,seconds,clear")
     end
     budget = dp_budget                      # negative ⇒ multiple of the first iteration's Δp_fwd
     p_prev = nothing; ρ_prev = nothing      # previous accepted design, for backtracking
@@ -526,7 +530,7 @@ function adam_optimize!(c::DesignCache, p, ρ; iters=100, lr_p=0.004, lr_ρ=0.05
         ev = nothing
         for bt in 0:max_backtrack
             try
-                ev = evaluate_design(c, p, ρ; β=βi, βv, warm, βR, dp_budget=(budget < 0 ? Inf : budget))
+                ev = evaluate_design(c, p, ρ; β=βi, βv, warm, βR, dp_budget=(budget < 0 ? Inf : budget), gap, βg)
                 break
             catch err
                 (bt < max_backtrack && p_prev !== nothing) || rethrow()
@@ -542,13 +546,13 @@ function adam_optimize!(c::DesignCache, p, ρ; iters=100, lr_p=0.004, lr_ρ=0.05
         it < pixels_from && (ev.gρ .= 0.0)
         dt = time() - t0
         line = (it, ev.J, ev.info.Δpf, ev.info.Δpr, ev.info.Di, ev.info.Pbin, ev.info.Pvol,
-                ev.info.gray, βi, norm(ev.gp), norm(ev.gρ), dt)
+                ev.info.gray, βi, norm(ev.gp), norm(ev.gρ), dt, ev.info.clear)
         open(histfile, "a") do io
             println(io, join(line, ","))
         end
         println("[$tag it=$it] J=$(round(ev.J; sigdigits=6))  Di=$(round(ev.info.Di; sigdigits=6))  " *
                 "Δp=($(round(ev.info.Δpf; sigdigits=5)), $(round(ev.info.Δpr; sigdigits=5)))  " *
-                "gray=$(round(ev.info.gray; sigdigits=3)) β=$βi |gp|=$(round(norm(ev.gp); sigdigits=3)) " *
+                "gray=$(round(ev.info.gray; sigdigits=3)) clear=$(round(ev.info.clear; digits=3)) β=$βi |gp|=$(round(norm(ev.gp); sigdigits=3)) " *
                 "|gρ|=$(round(norm(ev.gρ); sigdigits=3)) res=($(round(ev.info.resf; sigdigits=2)),$(round(ev.info.resr; sigdigits=2))) $(round(dt; digits=1))s")
         flush(stdout)
         p_eval = copy(p); ρ_eval = copy(ρ)                 # the design this row's J/info belong to
@@ -570,8 +574,8 @@ function adam_optimize!(c::DesignCache, p, ρ; iters=100, lr_p=0.004, lr_ρ=0.05
         # checkpoint: `p`/`ρ` = evaluated design (matches J/info); `p_next`/`ρ_next`/`adam` = state to
         # resume from at iteration it+1 (post-step, moments after this step); `budget` = resolved budget
         jldsave(joinpath(outdir, @sprintf("state_%04d.jld2", it)); p=p_eval, ρ=ρ_eval, J=ev.J, info=ev.info, spec=s,
-                p_next=copy(p), ρ_next=copy(ρ), budget=budget,
+                p_next=copy(p), ρ_next=copy(ρ), budget=budget, gap=gap,
                 adam=(; pm=copy(ap.m), pv=copy(ap.v), ρm=copy(aρ.m), ρv=copy(aρ.v), t=ap.t, ρt=aρ.t))
     end
-    reshape(hist, 12, :)'
+    reshape(hist, 13, :)'
 end

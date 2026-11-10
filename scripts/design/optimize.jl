@@ -1,6 +1,7 @@
 # Projected-Adam shape + topology optimization of diodicity.
 #   julia --project scripts/design/optimize.jl <tag> [key=value ...]
 # keys: nx ny nharm Re Da iters lr_p lr_rho pixels_from beta0 beta1 betav resume=<state.jld2> plot_every
+#       gap=<min obstacle–wall clearance> betag=<its penalty weight, default 200>
 using ElectronHydro, JLD2, Printf, LinearAlgebra
 
 args = Dict{String,String}()
@@ -55,6 +56,7 @@ hist = adam_optimize!(c, p, ρ; iters, lr_p=getf("lr_p", 0.004), lr_ρ=getf("lr_
                       plot_every=geti("plot_every", 1), tag, start_iter=start,
                       βR=getf("betaR", 0.0), dp_budget,
                       harmonic_scaling=geti("harmonic_scaling", 1) == 1, adam_state,
-                      coldstart=geti("coldstart", 0) == 1)
+                      coldstart=geti("coldstart", 0) == 1,
+                      gap=getf("gap", 0.0), βg=getf("betag", 200.0))
 println("done. best J=$(minimum(hist[:, 2])) at iter $(Int(hist[argmin(hist[:, 2]), 1]))")
 flush(stdout)
