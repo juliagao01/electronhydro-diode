@@ -2,25 +2,25 @@
 # Constrained re-optimization: minimum obstacle–wall clearance `gap`, two-harmonic obstacle, I/ν = 60,
 # from the symmetric starting shape. Batches of 15 iterations with resume until the mean |ΔJ| over the
 # last 10 iterations drops below 1e-3 (or 8 batches), then a cold branch scan, diagram and obstacle figure.
-# Usage: [BETAG=w] [INIT=state.jld2] [OVERHANG=0.2] tighten_chain.sh <gap> [tag]   (gap_chain.sh with a settable penalty weight and start state)
+# Usage: [BETAG=w] [INIT=state.jld2] [OVERHANG=0.2] [RE=60] tighten_chain.sh <gap> [tag]   (gap_chain.sh with a settable penalty weight and start state)
 cd /Users/juliagao/cu/ElectronHydro
-gap=${1:-0.1}; tag=${2:-gap$(echo $gap | tr -d .)}; betag=${BETAG:-200}; dpb=${DPB:--1.3}; init=${INIT:+init=$INIT}; ov=${OVERHANG:-0.2}
+gap=${1:-0.1}; tag=${2:-gap$(echo $gap | tr -d .)}; betag=${BETAG:-200}; dpb=${DPB:--1.3}; init=${INIT:+init=$INIT}; ov=${OVERHANG:-0.2}; re=${RE:-60}
 J="julia --heap-size-hint=1200M --project"
 mkdir -p out/$tag
 log=out/$tag/chain.log
 echo "START $tag gap=$gap $(date)" >> $log
 if [ -n "$RESUME" ]; then
   echo "resuming from $RESUME" >> $log
-  $J scripts/design/optimize.jl $tag geom=chamber nx=160 ny=80 nharm=2 Re=60 iters=15 pixels_from=1000 betaR=2.0 lr_p=0.008 gap=$gap betag=$betag overhang=$ov resume=$RESUME >> out/$tag/run.log 2>&1 || { echo "RESUME BATCH FAILED" >> $log; }
+  $J scripts/design/optimize.jl $tag geom=chamber nx=160 ny=80 nharm=2 Re=$re iters=15 pixels_from=1000 betaR=2.0 lr_p=0.008 gap=$gap betag=$betag overhang=$ov resume=$RESUME >> out/$tag/run.log 2>&1 || { echo "RESUME BATCH FAILED" >> $log; }
 else
-  $J scripts/design/optimize.jl $tag geom=chamber nx=160 ny=80 nharm=2 Re=60 iters=15 pixels_from=1000 betaR=2.0 dp_budget=$dpb lr_p=0.008 gap=$gap betag=$betag overhang=$ov $init > out/$tag/run.log 2>&1 || { echo "BATCH 1 FAILED" >> $log; }
+  $J scripts/design/optimize.jl $tag geom=chamber nx=160 ny=80 nharm=2 Re=$re iters=15 pixels_from=1000 betaR=2.0 dp_budget=$dpb lr_p=0.008 gap=$gap betag=$betag overhang=$ov $init > out/$tag/run.log 2>&1 || { echo "BATCH 1 FAILED" >> $log; }
 fi
 for b in 2 3 4 5 6 7 8 9; do
   last=$(ls out/$tag/state_*.jld2 2>/dev/null | sort | tail -1); [ -z "$last" ] && break
   rate=$(tail -n 11 out/$tag/history.csv | awk -F, 'NR>1{d=$2-prev; if(d<0)d=-d; s+=d; n++} {prev=$2} END{if(n>0) printf "%.3e", s/n; else print 1}')
   echo "BATCH $((b-1)) done: last=$last mean|ΔJ|=$rate $(date)" >> $log
   awk -v r="$rate" 'BEGIN{exit !(r < 1e-3)}' && { echo "CONVERGED at $last" >> $log; break; }
-  $J scripts/design/optimize.jl $tag geom=chamber nx=160 ny=80 nharm=2 Re=60 iters=15 pixels_from=1000 betaR=2.0 lr_p=0.008 gap=$gap betag=$betag overhang=$ov resume=$last >> out/$tag/run.log 2>&1 || { echo "BATCH $b FAILED" >> $log; break; }
+  $J scripts/design/optimize.jl $tag geom=chamber nx=160 ny=80 nharm=2 Re=$re iters=15 pixels_from=1000 betaR=2.0 lr_p=0.008 gap=$gap betag=$betag overhang=$ov resume=$last >> out/$tag/run.log 2>&1 || { echo "BATCH $b FAILED" >> $log; break; }
 done
 last=$(ls out/$tag/state_*.jld2 | sort | tail -1); n=$(echo $last | sed -E 's/.*state_0*([0-9]+).jld2/\1/')
 echo "STAGE sparse scan (every 5th state over the last 40) to $n" >> $log
