@@ -1,0 +1,6 @@
+state   5  warm-run Di=1.1780  cold Di=1.1780  Δp=(28.572, 33.658)
+state  10  warm-run Di=1.1907  cold Di=1.1907  Δp=(29.770, 35.446)
+state  15  warm-run Di=1.1921  cold Di=1.1921  Δp=(29.995, 35.758)
+state  20  warm-run Di=1.1965  cold Di=1.1965  Δp=(29.887, 35.759)
+state  25  warm-run Di=1.1971  cold Di=1.1971  Δp=(29.549, 35.372)
+state  30  warm-run Di=1.1988  cold Di=1.1988  Δp=(29.458, 35.314)
