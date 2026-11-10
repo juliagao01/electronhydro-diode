@@ -484,3 +484,28 @@ A gap of 0.1 (a third of the lead width) is free; a gap of 0.2 (two thirds of th
 incompatible with the single-channel lip mechanism in this parametrization, and the split-flow
 alternative barely rectifies. The lead width W = 0.3 sets the scale: once the passage over the obstacle
 is comparable to the lead, it carries a real share of the current and the asymmetry is short-circuited.
+
+## Smoothing the lead junctions (`smooth_junctions.jl`, 2026-11-10)
+
+The wall control points may overhang the lead junctions by up to 0.2 (bounds x in [xa - 0.2, xb + 0.2]).
+In `smooth6c_Re60` the lower wall uses that: its first point sits at x = 0.8 and its last two at
+x = 3.09 and 3.2, so the clamped B-spline loops past each lip and comes back onto it at a sharp angle
+(the pocket below the outlet at x in [3.0, 3.15], the vertical drop at the inlet). `smooth_junctions.jl`
+folds every overhanging control point (plus any neighbor that no longer fits at the 0.05 spacing) onto
+a curve from the next interior control point to the lip, y = y_lip + (y_i - y_lip) t^gamma, and
+re-solves. gamma = 1 is a straight ramp; gamma = 0.5 keeps the wall low for longer before it turns up
+into the lip, which matters because the obstacle sits at x = 2.7 and the only passage is under it.
+
+| design | fold | passage under the obstacle | dp_fwd | dp_rev | Di |
+|---|---|---|---|---|---|
+| `smooth6c_Re60` | none (overhangs kept) | 0.194 | 27.81 | 34.32 | 1.234 |
+| `smooth6j_Re60` | gamma = 0.5 | 0.146 | 35.22 | 39.21 | 1.113 |
+| `smooth6j_straight_Re60` | gamma = 1 | 0.115 | 45.62 | 50.83 | 1.114 |
+
+Both folds cost the same tenth of diodicity. The reverse drop barely changes (the reverse jet still
+has to turn around the obstacle lip), while the forward drop rises because the ramp into the outlet
+narrows the throat the forward jet passes through, and because the forward diffuser (the pocket past
+x = 3 that the jet used to expand into) is gone. Smooth junctions are a real constraint on this
+design, not a cosmetic one: the lower-right overhang was part of the nozzle/diffuser pair. A fair
+comparison would re-optimize with the overhang bound set to zero rather than editing the final design.
+Figures: `smooth6j_figure.png`, `smooth6j_straight_figure.png` in `results/clean_final2/`.
