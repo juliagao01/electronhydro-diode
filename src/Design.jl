@@ -329,8 +329,24 @@ function solve_density(c::DesignCache, χ, source, drain, x0; ftol=1e-10)
     end
     if r === nothing || !(r.resnorm < 1e-7)
         println("  [solve_density] warm start failed ($source→$drain); retrying cold")   # make restarts visible
-        r = solve_incompressible(c.model; kw..., x0=nothing, iterations=60)
-        r.resnorm < 1e-7 || error("Newton did not converge: residual $(r.resnorm)")
+        r = try
+            solve_incompressible(c.model; kw..., x0=nothing, iterations=60)
+        catch err
+            (err isa ErrorException && occursin("did not converge", err.msg)) || rethrow()
+            nothing
+        end
+        if r === nothing || !(r.resnorm < 1e-7)
+            # Continuation in current: cold Newton at full I can wander in a nearly symmetric wide chamber
+            # (sudden-expansion pitchfork). Ramp I from a quarter to full, warm-chaining the solutions;
+            # this selects the branch continuously connected to low current.
+            println("  [solve_density] cold start failed ($source→$drain); continuation in I")
+            x = nothing
+            for f in (0.25, 0.5, 0.75, 1.0)
+                r = solve_incompressible(c.model; kw..., I=f * c.I, x0=x, iterations=60)
+                r.resnorm < 1e-7 || error("Newton did not converge at I fraction $f: residual $(r.resnorm)")
+                x = r.xh
+            end
+        end
     end
     r
 end
