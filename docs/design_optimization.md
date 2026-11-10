@@ -530,3 +530,26 @@ optimization, not after it. `shape_bounds` now takes the overhang from `Electron
 (default 0.2, every earlier run), set by `optimize.jl overhang=` and `OVERHANG=` in `tighten_chain.sh`.
 Run `gap01s`: gap 0.1, betag 2000, overhang 0, initialized from `gap01t/smoothj_Re60` (started
 2026-11-10, results below when it finishes).
+
+### Result: `gap01s` (gap 0.1, overhang 0, from the folded design; stopped at iteration 30, 2026-11-10)
+
+| state | dp_fwd | dp_rev | Di | clearance | current over the obstacle (fwd / rev) |
+|---|---|---|---|---|---|
+| 1 (folded `gap01t`) | 23.63 | 24.48 | 1.036 | 0.102 | 8% / 8% |
+| 15 | 20.46 | 22.61 | 1.105 | 0.094 | |
+| 30 | 19.67 | 21.95 | 1.116 | 0.094 | 5% / 8% |
+
+Every scanned state (5, 10, ..., 30) is cold-reproducible. The chain stopped on the slow-progress rule
+(mean |dJ| over the last 10 iterations 9.0e-4) while Di was still creeping up, so this is a plateau,
+not a strict optimum; `RESUME=out/gap01s/state_0030.jld2 OVERHANG=0 BETAG=2000 tighten_chain.sh 0.1 gap01s`
+continues it. The optimizer re-grew the hood over the obstacle but, without the slot past the lip, it
+cannot seal the top passage: 5 to 8% of the current still goes over, and the lower wall grew a notch
+at x = 2.3 to 2.6 that the reverse jet has to clear. Summary of the smoothing constraint at I/nu = 60:
+
+| constraint | Di | dp_fwd / dp_rev |
+|---|---|---|
+| none | 1.234 | 27.81 / 34.32 |
+| clearance 0.1 | 1.227 | 21.94 / 26.93 |
+| clearance 0.1 and smooth junctions (this run) | 1.116 | 19.67 / 21.95 |
+
+Figures: `results/gap01s/obstacle_figure.png`, `diagram.png`.

@@ -1,0 +1,4 @@
+column x=2.487  obstacle solid y∈[-0.275, 0.450]
+fluid gap above obstacle = 0.150, below = 0.625  (lead width W = 0.30)
+forward: Δp=19.673  I_above=+0.0272 (5%)  I_below=+0.5710 (95%)  total=+0.5982 (I=0.600)
+reverse: Δp=21.951  I_above=-0.0476 (8%)  I_below=-0.5511 (92%)  total=-0.5987 (I=0.600)
