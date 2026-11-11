@@ -622,3 +622,21 @@ moves that peak up. The re080s design re-solved at I/ν = 60 gives 1.137, above 
 had not finished converging. Steady solutions exist up to I/ν = 160 for all four designs, so the steady-branch limit
 seen earlier with eight harmonics does not bind here.
 Raw logs: `results/re_cross/*.log`.
+
+## Widening the passage above the obstacle (`widen_top.jl`, 2026-11-11)
+
+Test of the idea that a wider top channel makes the design a Tesla valve. Start: re120s. The upper-wall dome control
+points are moved radially away from the obstacle by δ; nothing is re-optimized. I/ν = 120.
+
+| δ | Δp forward | Δp reverse | D contacts |
+|---|---|---|---|
+| 0 | 52.14 | 67.14 | 1.288 |
+| 0.05 | 50.17 | 59.83 | 1.193 |
+| 0.10 | 48.17 | 53.60 | 1.113 |
+| 0.20 | 46.04 | 47.24 | 1.026 |
+| 0.30 | 45.53 | 45.75 | 1.005 |
+
+At δ = 0.2 the picture does look like a valve (an island with a loop: 38% of the current over the top forward, 51% reverse),
+but the loop is close to symmetric front to back, so both branches rejoin the main stream the same way in either direction
+and the device is nearly reciprocal. A Tesla loop needs the return branch to re-enter against the main stream in one
+direction only; that asymmetry would have to be optimized in, starting from this widened design.
