@@ -1,0 +1,11 @@
+START re120s gap=0.1 Tue Nov 10 23:05:35 MST 2026
+BATCH 1 done: last=out/re120s/state_0015.jld2 mean|ΔJ|=7.413e-03 Tue Nov 10 23:26:37 MST 2026
+BATCH 2 done: last=out/re120s/state_0030.jld2 mean|ΔJ|=2.636e-03 Wed Nov 11 07:52:14 MST 2026
+BATCH 3 done: last=out/re120s/state_0045.jld2 mean|ΔJ|=1.718e-03 Wed Nov 11 08:07:59 MST 2026
+BATCH 4 done: last=out/re120s/state_0060.jld2 mean|ΔJ|=1.355e-03 Wed Nov 11 08:23:33 MST 2026
+BATCH 5 done: last=out/re120s/state_0075.jld2 mean|ΔJ|=8.784e-04 Wed Nov 11 08:38:58 MST 2026
+CONVERGED at out/re120s/state_0075.jld2
+STAGE sparse scan (every 5th state over the last 40) to 75
+last cold-reproducible state: 75
+FINAL Di: state  75  warm-run Di=1.2875  cold Di=1.2875  Δp=(52.142, 67.135)
+re120s DONE Wed Nov 11 09:06:32 MST 2026

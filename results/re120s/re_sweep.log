@@ -1,0 +1,5 @@
+SWEEP START from out/gap01s/state_0030.jld2 Tue Nov 10 13:02:12 MST 2026
+re080s: FINAL Di: state  30  warm-run Di=1.1988  cold Di=1.1988  Δp=(29.458, 35.314)  Tue Nov 10 15:15:39 MST 2026
+re100s: FINAL Di: state  60  warm-run Di=1.2498  cold Di=1.2498  Δp=(40.223, 50.270)  Tue Nov 10 23:05:35 MST 2026
+re120s: FINAL Di: state  75  warm-run Di=1.2875  cold Di=1.2875  Δp=(52.142, 67.135)  Wed Nov 11 09:06:32 MST 2026
+SWEEP DONE Wed Nov 11 09:06:32 MST 2026

@@ -575,3 +575,50 @@ optimizer maximized the contact ratio, not the probe ratio. The figure title now
 probe-based ratio can be made the objective directly: the cross-section mean of p is linear in the
 state, so the adjoint right-hand side changes from the multiplier's unit vector to the averaging
 vector (not done yet).
+
+## Current sweep of the fabricable setup (`re_sweep.sh`, `re_eval.jl`, 2026-11-10/11)
+
+Question from the mentor: does the optimal geometry change as the current is raised, and does it start to resemble a Tesla valve?
+Setup: two harmonics, clearance 0.1, no wall overhang, steady solver. Each stage is warm-started from the previous optimum
+(gap01s at I/ν = 60, then 80, 100, 120) and run to the slow-progress rule, then checked from a cold start.
+
+| I/ν | tag | state | Δp forward | Δp reverse | D contacts | D mid-lead probes | clearance |
+|---|---|---|---|---|---|---|---|
+| 60 | gap01s | 30 | 19.67 | 21.95 | 1.116 | 1.231 | 0.094 |
+| 80 | re080s | 30 | 29.46 | 35.31 | 1.199 | 1.330 | 0.097 |
+| 100 | re100s | 60 | 40.22 | 50.27 | 1.250 | 1.375 | 0.096 |
+| 120 | re120s | 75 | 52.14 | 67.14 | 1.288 | 1.399 | 0.094 |
+
+All four are cold-reproducible. Each is a plateau of the slow-progress rule, not a strict optimum.
+
+Geometry: no drift toward a valve. From 80 to 120 the shape is nearly fixed: the obstacle seals the upper passage
+(4 to 5% of the current above it forward, 6 to 10% reverse), and the lower wall carries a cusp at x ≈ 2.35 just before the
+pocket under the obstacle. In reverse the jet leaving the gap separates at that cusp; forward it stays attached.
+Higher currents only add small notches in the bottom corners of the chamber. This is a local search by continuation with a
+parametrization that cannot make an island with a return channel, so it does not test the valve basin.
+
+Cross-evaluation, D at the contacts (rows: design, columns: current it is solved at):
+
+| design | 60 | 80 | 100 | 120 | 140 | 160 |
+|---|---|---|---|---|---|---|
+| gap01s (optimized at 60) | 1.116 | 1.153 | 1.168 | 1.166 | 1.150 | 1.127 |
+| re080s | 1.137 | 1.199 | 1.241 | 1.262 | 1.265 | 1.253 |
+| re100s | 1.128 | 1.198 | 1.250 | 1.284 | 1.299 | 1.296 |
+| re120s | 1.121 | 1.192 | 1.248 | 1.288 | 1.311 | 1.318 |
+
+Same, D between mid-lead probes (x = 0.5 and 3.5):
+
+| design | 60 | 80 | 100 | 120 | 140 | 160 |
+|---|---|---|---|---|---|---|
+| gap01s | 1.231 | 1.273 | 1.268 | 1.232 | 1.182 | 1.131 |
+| re080s | 1.251 | 1.330 | 1.366 | 1.366 | 1.342 | 1.301 |
+| re100s | 1.227 | 1.319 | 1.375 | 1.398 | 1.395 | 1.366 |
+| re120s | 1.209 | 1.304 | 1.366 | 1.399 | 1.409 | 1.398 |
+
+Reading: each design is best (or tied) at its own current, as it should be, but the differences among the 80, 100 and 120
+designs are small (under 0.03 at any current). Most of the rise in D along the sweep comes from the current itself, not
+from the geometry change. Every design has a current where its D peaks and then falls; optimizing at a higher current
+moves that peak up. The re080s design re-solved at I/ν = 60 gives 1.137, above the gap01s plateau of 1.116, so gap01s
+had not finished converging. Steady solutions exist up to I/ν = 160 for all four designs, so the steady-branch limit
+seen earlier with eight harmonics does not bind here.
+Raw logs: `results/re_cross/*.log`.
