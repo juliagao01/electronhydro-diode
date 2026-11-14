@@ -661,3 +661,22 @@ Answer: no. The three runs end at three different shapes with different mechanis
 local optima and Adam with a small step stays in the basin of its starting design. The gap01s family (obstacle sized to
 seal one passage) is the best found, not a demonstrated global optimum. In both random runs the obstacle stayed small
 (R0 0.18): growing it to block a passage first raises Δp in both directions, so the gradient does not lead there.
+
+## Random starting designs (`random_init.jl`, `multistart.sh`, 2026-11-12/14)
+
+Check of whether the optimizer always reaches the same shape. Each start draws every shape parameter uniformly within
+its bounds (obstacle shrunk until the clearance holds); setup otherwise as gap01s (two harmonics, clearance 0.1,
+no overhang, I/ν = 60, absolute forward budget 30.72). Stop rule tightened to mean |ΔJ| < 2e-4 because random starts
+improve slowly and tripped the 1e-3 rule while still moving.
+
+| run | start D | final state | Δp forward | Δp reverse | D contacts | D mid-lead | ended by |
+|---|---|---|---|---|---|---|---|
+| gap01s (reference, warm chain) | | 30 | 19.67 | 21.95 | 1.116 | 1.231 | plateau rule 1e-3 |
+| ms01 | 0.993 | 36 | 18.58 | 19.79 | 1.065 | 1.157 | reverse steady solve fails for any further step |
+| ms02 | 1.007 | 90 | 23.40 | 24.16 | 1.033 | 1.057 | plateau rule 2e-4 |
+
+Both are cold-reproducible. Neither resembles gap01s or the other: ms01 keeps a small obstacle at the inlet (x0 = 1.49)
+in a wide chamber, with 38/43% of the current above it; ms02 has the obstacle at x0 = 2.52 with most of the current
+(74/77%) passing above it and a narrow, wavy chamber. So the optimizer is a local search and the result depends on the
+start: different starts end in different local optima (or at the steady-branch limit), all with lower D than the
+design reached from the symmetric default start. Only two of the planned twelve runs were completed.
