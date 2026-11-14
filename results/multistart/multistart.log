@@ -1,0 +1,13 @@
+MULTISTART seeds 1..12 I/ν=60 budget=30.72 Thu Nov 12 12:37:45 MST 2026
+seed 1 attempt 2: Δp_fwd=20.637 Δp_rev=20.501 D=0.9934 clearance=0.116 center=(1.47, -0.26) R0=0.22
+ms01: FINAL Di: state  30  warm-run Di=1.0628  cold Di=1.0628  Δp=(18.815, 19.997)  Thu Nov 12 14:54:53 MST 2026
+seed 2 attempt 1: Δp_fwd=21.633 Δp_rev=21.785 D=1.0070 clearance=0.118 center=(2.53, -0.20) R0=0.21
+ms02: FINAL Di: state  30  warm-run Di=1.0186  cold Di=1.0186  Δp=(24.927, 25.390)  Thu Nov 12 20:22:56 MST 2026
+seed 3 attempt 1: Δp_fwd=16.754 Δp_rev=16.690 D=0.9962 clearance=0.117 center=(1.69, -0.25) R0=0.09
+RESTART with STOP=2e-4 MAXB=16 Thu Nov 12 20:56:51 MST 2026
+MULTISTART seeds 1..12 I/ν=60 budget=30.72 Thu Nov 12 20:56:51 MST 2026
+ms01 stopped by hand at state 36: reverse steady solve fails for every further step (steady-branch limit) Fri Nov 13 14:36:19 MST 2026
+ms01: FINAL Di: state  36  warm-run Di=1.0652  cold Di=1.0652  Δp=(18.579, 19.789)
+MULTISTART seeds 2..2 I/ν=60 budget=30.72 Fri Nov 13 15:27:30 MST 2026
+ms02: FINAL Di: state  90  warm-run Di=1.0327  cold Di=1.0327  Δp=(23.398, 24.162)  Sat Nov 14 00:38:02 MST 2026
+MULTISTART DONE Sat Nov 14 00:38:02 MST 2026

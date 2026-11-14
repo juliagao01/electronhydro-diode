@@ -1,0 +1,4 @@
+state  30  warm-run Di=1.0628  cold Di=1.0628  Δp=(18.815, 19.997)
+state  33  warm-run Di=1.0648  cold Di=1.0648  Δp=(18.626, 19.833)
+  [solve_density] warm start failed (right→left); retrying cold
+state  36  warm-run Di=1.0652  cold Di=1.0652  Δp=(18.579, 19.789)

@@ -640,3 +640,24 @@ At δ = 0.2 the picture does look like a valve (an island with a loop: 38% of th
 but the loop is close to symmetric front to back, so both branches rejoin the main stream the same way in either direction
 and the device is nearly reciprocal. A Tesla loop needs the return branch to re-enter against the main stream in one
 direction only; that asymmetry would have to be optimized in, starting from this widened design.
+
+## Multi-start check from random starting designs (`random_init.jl`, `multistart.sh`, 2026-11-12/14)
+
+Question: does the optimizer always converge to the same shape? Each start draws every shape parameter uniformly within
+its bounds (obstacle shrunk until the clearance holds). Same setup as gap01s: two harmonics, clearance 0.1, no overhang,
+I/ν = 60, forward-pressure budget 30.72. Stop rule tightened to mean |ΔJ| < 2e-4 (the 1e-3 rule cut random starts off
+while they were still improving). Two runs completed.
+
+| run | start D | final state | Δp forward | Δp reverse | D contacts | D mid-lead | final shape |
+|---|---|---|---|---|---|---|---|
+| ms01 | 0.993 | 36 | 18.58 | 19.79 | 1.065 | 1.157 | small obstacle at the inlet (1.49, -0.16), a splitter with 62% / 38% of the current below / above; wide open chamber |
+| ms02 | 1.007 | 90 | 23.40 | 24.16 | 1.033 | 1.057 | small obstacle near the outlet (2.52, -0.17), 74% of the current above it; wavy walls |
+| gap01s (reference) | | 30 | 19.67 | 21.95 | 1.116 | 1.231 | large obstacle sealing the upper passage, one gap below |
+
+Both are cold-reproducible. ms01 stopped because the reverse steady solve fails for any further step (steady-branch limit
+at I/ν = 60); ms02 stopped on the slow-progress rule.
+
+Answer: no. The three runs end at three different shapes with different mechanisms and different D. The problem has many
+local optima and Adam with a small step stays in the basin of its starting design. The gap01s family (obstacle sized to
+seal one passage) is the best found, not a demonstrated global optimum. In both random runs the obstacle stayed small
+(R0 0.18): growing it to block a passage first raises Δp in both directions, so the gradient does not lead there.

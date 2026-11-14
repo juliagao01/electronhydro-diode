@@ -1,0 +1,19 @@
+START ms02 gap=0.1 Thu Nov 12 14:57:41 MST 2026
+BATCH 1 done: last=out/ms02/state_0015.jld2 mean|ΔJ|=1.144e-03 Thu Nov 12 15:31:40 MST 2026
+BATCH 2 done: last=out/ms02/state_0030.jld2 mean|ΔJ|=6.635e-04 Thu Nov 12 20:08:15 MST 2026
+CONVERGED at out/ms02/state_0030.jld2
+STAGE sparse scan (every 5th state over the last 40) to 30
+last cold-reproducible state: 30
+FINAL Di: state  30  warm-run Di=1.0186  cold Di=1.0186  Δp=(24.927, 25.390)
+ms02 DONE Thu Nov 12 20:22:56 MST 2026
+START ms02 gap=0.1 Fri Nov 13 15:27:30 MST 2026
+resuming from out/ms02/state_0030.jld2
+BATCH 1 done: last=out/ms02/state_0045.jld2 mean|ΔJ|=2.580e-04 Fri Nov 13 20:25:15 MST 2026
+BATCH 2 done: last=out/ms02/state_0060.jld2 mean|ΔJ|=2.574e-04 Fri Nov 13 22:26:16 MST 2026
+BATCH 3 done: last=out/ms02/state_0075.jld2 mean|ΔJ|=2.716e-04 Fri Nov 13 22:41:07 MST 2026
+BATCH 4 done: last=out/ms02/state_0090.jld2 mean|ΔJ|=7.794e-05 Fri Nov 13 22:54:51 MST 2026
+CONVERGED at out/ms02/state_0090.jld2
+STAGE sparse scan (every 5th state over the last 40) to 90
+last cold-reproducible state: 90
+FINAL Di: state  90  warm-run Di=1.0327  cold Di=1.0327  Δp=(23.398, 24.162)
+ms02 DONE Sat Nov 14 00:38:02 MST 2026

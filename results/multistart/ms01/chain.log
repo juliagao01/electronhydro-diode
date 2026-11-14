@@ -1,0 +1,13 @@
+START ms01 gap=0.1 Thu Nov 12 12:40:53 MST 2026
+BATCH 1 done: last=out/ms01/state_0015.jld2 mean|ΔJ|=1.446e-03 Thu Nov 12 12:58:26 MST 2026
+BATCH 2 done: last=out/ms01/state_0030.jld2 mean|ΔJ|=8.567e-04 Thu Nov 12 14:35:27 MST 2026
+CONVERGED at out/ms01/state_0030.jld2
+STAGE sparse scan (every 5th state over the last 40) to 30
+last cold-reproducible state: 30
+FINAL Di: state  30  warm-run Di=1.0628  cold Di=1.0628  Δp=(18.815, 19.997)
+ms01 DONE Thu Nov 12 14:54:53 MST 2026
+START ms01 gap=0.1 Thu Nov 12 20:56:51 MST 2026
+resuming from out/ms01/state_0030.jld2
+RESUME BATCH FAILED
+BATCH 1 done: last=out/ms01/state_0036.jld2 mean|ΔJ|=4.255e-04 Fri Nov 13 12:25:50 MST 2026
+ms01 stopped by hand at state 36: reverse steady solve fails for every further step (steady-branch limit) Fri Nov 13 14:36:19 MST 2026
