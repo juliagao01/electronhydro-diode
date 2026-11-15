@@ -61,6 +61,7 @@ hist = adam_optimize!(c, p, ρ; iters, lr_p=getf("lr_p", 0.004), lr_ρ=getf("lr_
                       βR=getf("betaR", 0.0), dp_budget,
                       harmonic_scaling=geti("harmonic_scaling", 1) == 1, adam_state,
                       coldstart=geti("coldstart", 0) == 1,
-                      gap=getf("gap", 0.0), βg=getf("betag", 200.0), p_prev, ρ_prev)
+                      gap=getf("gap", 0.0), βg=getf("betag", 200.0), p_prev, ρ_prev,
+                      probe=getf("probe", 0.0))
 println("done. best J=$(minimum(hist[:, 2])) at iter $(Int(hist[argmin(hist[:, 2]), 1]))")
 flush(stdout)

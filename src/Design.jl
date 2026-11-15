@@ -352,12 +352,15 @@ function solve_density(c::DesignCache, χ, source, drain, x0; ftol=1e-10)
 end
 
 """dΔp/dχ_c by the discrete adjoint: −∫_c α'(χ) ψ_u·u, with Kᵀψ = e_λ."""
-function adjoint_sensitivity(c::DesignCache, χ, r)
+function adjoint_sensitivity(c::DesignCache, χ, r; e=nothing)
+    # `e`: gradient of a linear observable eᵀx w.r.t. the free DOFs (default: the multiplier = contact Δp)
     s = c.s
     K = Gridap.Algebra.jacobian(r.op, r.xh)
     x = get_free_dof_values(r.xh)
     @assert abs(x[end] - r.params.delta_p) < 1e-10 "multiplier is not the last free DOF"
-    e = zeros(length(x)); e[end] = 1.0
+    if e === nothing
+        e = zeros(length(x)); e[end] = 1.0
+    end
     # The Jacobian is badly conditioned (Brinkman contrast ⇒ UMFPACK pivot growth ~1e13 at
     # sharp interfaces); a single LU solve of Kᵀψ=e can carry O(1) residual and a wrong
     # gradient. Iteratively refine with the same factorization until the residual is tiny.
@@ -377,6 +380,24 @@ function adjoint_sensitivity(c::DesignCache, χ, r)
     -collect(Gridap.CellData.get_array(∫(dα * (ψu ⋅ r.uh)) * c.dΩ))
 end
 
+"""
+    probe_vector(c, r, d) -> e
+
+Linear observable for a four-terminal pressure drop: eᵀx = ⟨p⟩(source-side probe) − ⟨p⟩(drain-side probe),
+each ⟨p⟩ an area average over the lead cross-section (|y| < W/2) in the two cell columns around a
+distance `d` from the contact. The strips are fixed cells in the leads, so e does not depend on the design.
+"""
+function probe_vector(c::DesignCache, r, d)
+    s = c.s
+    hx, _ = hcell(s)
+    xs, xd = r.params.source == "left" ? (d, s.L - d) : (s.L - d, d)
+    strip(x) = (abs.(c.xc .- x) .< hx * (1 + 1e-9)) .& (abs.(c.yc) .< s.W / 2)
+    ms, md = strip(xs), strip(xd)
+    w = ms .* (1 / sum(c.area[ms])) .- md .* (1 / sum(c.area[md]))
+    wf = CellField(w, c.Ω)
+    assemble_vector(((v, q, μ),) -> ∫(wf * q) * c.dΩ, r.Y)
+end
+
 cell_speed(c::DesignCache, uh) = sqrt.(max.(collect(Gridap.CellData.get_array(∫(uh ⋅ uh) * c.dΩ)) ./ c.area, 0.0))
 
 """
@@ -387,7 +408,9 @@ gradient w.r.t. the shape vector `p` and the raw pixel field `ρ`.
 `warm` is a 2-vector of previous solutions (or nothing) used to warm-start Newton.
 """
 function evaluate_design(c::DesignCache, p, ρ; β=0.0, βv=0.0, warm=Any[nothing, nothing],
-                         need_grad=true, ftol=1e-10, βR=0.0, dp_budget=Inf, gap=0.0, βg=0.0)
+                         need_grad=true, ftol=1e-10, βR=0.0, dp_budget=Inf, gap=0.0, βg=0.0, probe=0.0)
+    # probe: if > 0 the objective is the four-terminal ratio between lead cross-sections a distance `probe`
+    # from each contact (see `probe_vector`); the forward-resistance budget stays on the contact Δp_fwd.
     # gap/βg: minimum obstacle–wall clearance, enforced by the quadratic penalty βg·gap_penalty (chamber only)
     s = c.s
     χgeom = geom_density(s, p, c.xc, c.yc)
@@ -417,13 +440,22 @@ function evaluate_design(c::DesignCache, p, ρ; β=0.0, βv=0.0, warm=Any[nothin
     # forward-resistance budget: quadratic hinge on log(Δp_fwd / dp_budget) (0 when Δp_fwd ≤ budget)
     hR = max(0.0, log(Δpf) - log(dp_budget))
     Pgap = gap > 0 ? gap_penalty(s, p, gap) : 0.0
-    J = log(Δpf) - log(Δpr) + β * Pbin + βv * Pvol + βR * hR^2 + βg * Pgap
+    ef = probe > 0 ? probe_vector(c, rf, probe) : nothing
+    er = probe > 0 ? probe_vector(c, rr, probe) : nothing
+    Δpfp = probe > 0 ? dot(ef, get_free_dof_values(rf.xh)) : Δpf     # objective drops
+    Δprp = probe > 0 ? dot(er, get_free_dof_values(rr.xh)) : Δpr
+    (Δpfp > 0 && Δprp > 0) || error("non-positive probe pressure drop: fwd=$Δpfp rev=$Δprp")
+    J = log(Δpfp) - log(Δprp) + β * Pbin + βv * Pvol + βR * hR^2 + βg * Pgap
 
     gp = zeros(length(p)); gρ = zeros(length(ρ))
     if need_grad
-        gf = adjoint_sensitivity(c, χ, rf)
-        gr = adjoint_sensitivity(c, χ, rr)
-        gχ = (1 + 2βR * hR) .* gf ./ Δpf .- gr ./ Δpr
+        gf = adjoint_sensitivity(c, χ, rf; e=ef)
+        gr = adjoint_sensitivity(c, χ, rr; e=er)
+        gχ = gf ./ Δpfp .- gr ./ Δprp
+        if βR * hR > 0                      # budget term acts on the contact Δp_fwd
+            gfc = probe > 0 ? adjoint_sensitivity(c, χ, rf) : gf
+            gχ = gχ .+ (2βR * hR) .* gfc ./ Δpf
+        end
         gpixf = (1 .- χgeom) .* gχ .+ βv .* c.area ./ Ad
         gρ = transpose(c.F) * (gpixf .* dχpix .+ β .* c.area .* (1 .- 2ρf) ./ Ad)
         gρ[.!c.mask] .= 0.0
@@ -434,7 +466,7 @@ function evaluate_design(c::DesignCache, p, ρ; β=0.0, βv=0.0, warm=Any[nothin
     clear = s isa ChamberSpec ? minimum(obstacle_clearance(s, p)) : NaN
 
     gray = sum(c.area .* (χ .* (1 .- χ) .> 0.09)) / sum(c.area)   # fraction of cells with 0.1<χ<0.9
-    info = (; Δpf, Δpr, Di=Δpr / Δpf, Pbin, Pvol, gray, hR, Pgap, clear,
+    info = (; Δpf, Δpr, Di=Δpr / Δpf, Δpfp, Δprp, Dp=Δprp / Δpfp, Pbin, Pvol, gray, hR, Pgap, clear,
             resf=rf.resnorm, resr=rr.resnorm,
             massf=(rf.params.source_current, rf.params.drain_current),
             massr=(rr.params.source_current, rr.params.drain_current))
@@ -514,7 +546,7 @@ function adam_optimize!(c::DesignCache, p, ρ; iters=100, lr_p=0.004, lr_ρ=0.05
                         plot_every=1, tag="", start_iter=1, warm=Any[nothing, nothing],
                         harmonic_scaling=true, βR=0.0, dp_budget=Inf, adam_state=nothing,
                         coldstart=false, max_backtrack=4, gap=0.0, βg=0.0,
-                        p_prev=nothing, ρ_prev=nothing)
+                        p_prev=nothing, ρ_prev=nothing, probe=0.0)
     # p_prev/ρ_prev: a design known to solve (e.g. the checkpoint's evaluated design on resume), so the
     # first iteration of a resumed batch can backtrack instead of aborting on a Newton failure.
     # dp_budget: positive = absolute; negative = multiple of the first iteration's Δp_fwd (resolved once,
@@ -550,7 +582,7 @@ function adam_optimize!(c::DesignCache, p, ρ; iters=100, lr_p=0.004, lr_ρ=0.05
         ev = nothing
         for bt in 0:max_backtrack
             try
-                ev = evaluate_design(c, p, ρ; β=βi, βv, warm, βR, dp_budget=(budget < 0 ? Inf : budget), gap, βg)
+                ev = evaluate_design(c, p, ρ; β=βi, βv, warm, βR, dp_budget=(budget < 0 ? Inf : budget), gap, βg, probe)
                 break
             catch err
                 (bt < max_backtrack && p_prev !== nothing) || rethrow()
@@ -571,7 +603,7 @@ function adam_optimize!(c::DesignCache, p, ρ; iters=100, lr_p=0.004, lr_ρ=0.05
             println(io, join(line, ","))
         end
         println("[$tag it=$it] J=$(round(ev.J; sigdigits=6))  Di=$(round(ev.info.Di; sigdigits=6))  " *
-                "Δp=($(round(ev.info.Δpf; sigdigits=5)), $(round(ev.info.Δpr; sigdigits=5)))  " *
+                "Δp=($(round(ev.info.Δpf; sigdigits=5)), $(round(ev.info.Δpr; sigdigits=5)))  Dprobe=$(round(ev.info.Dp; sigdigits=6))  " *
                 "gray=$(round(ev.info.gray; sigdigits=3)) clear=$(round(ev.info.clear; digits=3)) β=$βi |gp|=$(round(norm(ev.gp); sigdigits=3)) " *
                 "|gρ|=$(round(norm(ev.gρ); sigdigits=3)) res=($(round(ev.info.resf; sigdigits=2)),$(round(ev.info.resr; sigdigits=2))) $(round(dt; digits=1))s")
         flush(stdout)
