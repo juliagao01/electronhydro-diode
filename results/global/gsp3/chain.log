@@ -1,0 +1,9 @@
+START gsp3 gap=0.1 Mon Nov 16 03:03:05 MST 2026
+BATCH 1 done: last=out/gsp3/state_0015.jld2 mean|ΔJ|=3.240e-03 Mon Nov 16 03:18:58 MST 2026
+BATCH 2 done: last=out/gsp3/state_0030.jld2 mean|ΔJ|=2.057e-03 Mon Nov 16 03:33:30 MST 2026
+BATCH 3 done: last=out/gsp3/state_0045.jld2 mean|ΔJ|=1.737e-04 Mon Nov 16 03:49:31 MST 2026
+CONVERGED at out/gsp3/state_0045.jld2
+STAGE sparse scan (every 5th state over the last 40) to 45
+last cold-reproducible state: 45
+FINAL Di: state  45  warm-run Di=1.1076  cold Di=1.1076  Δp=(17.772, 19.683)
+gsp3 DONE Mon Nov 16 04:17:32 MST 2026

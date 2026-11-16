@@ -39,11 +39,11 @@ function score(g)
         hR = max(0.0, log(ev.info.Δpf) - log(budget))
         (log(ev.info.Dp) - βR * hR^2, p, ev.info)
     catch err
-        (-Inf, p, nothing)
+        say("  no result: " * first(sprint(showerror, err), 120)); (-Inf, p, nothing)
     end
 end
-outdir = "out/$tag"; mkpath(outdir); ck = "$outdir/population.jld2"; log = open("$outdir/search.log", "a")
-say(x) = (println(x); println(log, x); flush(log); flush(stdout))
+outdir = "out/$tag"; mkpath(outdir); ck = "$outdir/population.jld2"; logio = open("$outdir/search.log", "a")
+say(x) = (println(x); println(logio, x); flush(logio); flush(stdout))
 rng = MersenneTwister(seed)
 if isfile(ck)
     st = load(ck); G, F, P, gen0, nev = st["G"], st["F"], st["P"], st["gen"], st["nev"]; rng = st["rng"]
@@ -51,7 +51,7 @@ if isfile(ck)
 else
     G = [glo .+ rand(rng, 17) .* (ghi .- glo) for _ in 1:NP]; F = fill(-Inf, NP); P = Vector{Any}(nothing, NP); gen0 = 0; nev = 0
     for i in 1:NP
-        F[i], P[i], info = score(G[i]); nev += 1
+        F[i], P[i], info = score(G[i]); global nev += 1
         info === nothing || say(@sprintf("gen 0 cand %2d  score=% .4f  D_probe=%.4f  D_contact=%.4f  Δp_fwd=%.2f", i, F[i], info.Dp, info.Di, info.Δpf))
     end
     jldsave(ck; G, F, P, gen=0, nev, rng, spec=s)

@@ -680,3 +680,33 @@ in a wide chamber, with 38/43% of the current above it; ms02 has the obstacle at
 (74/77%) passing above it and a narrow, wavy chamber. So the optimizer is a local search and the result depends on the
 start: different starts end in different local optima (or at the steady-branch limit), all with lower D than the
 design reached from the symmetric default start. Only two of the planned twelve runs were completed.
+
+## Four-terminal objective and coarse global search (`probe=`, `global_search.jl`, `global_chain.sh`, 2026-11-15/16)
+
+Two changes aimed at the best D rather than the best D reachable from one start.
+
+**Objective.** `probe=d` makes the optimizer maximize D between lead cross-sections a distance d from each contact
+(mean pressure over the lead width), instead of D at the contacts. The forward-pressure budget still acts on the
+contact Δp. Adjoint checked against finite differences (`check_grad_probe.jl`, relative error 1e-8 to 6e-5).
+
+**Global search.** Differential evolution (rand/1/bin, F 0.6, CR 0.8), population 40, 12 generations, 520 cold solves
+on an 80×40 mesh at I/ν = 60. 17 genes: obstacle x0, y0, R0, a1, a2, b1, b2 and five heights per wall. Random start,
+not seeded with any known design. Best coarse score rose 1.077, 1.097, 1.103, 1.136 and was still changing at
+generation 10, so the search is not converged. The top three were then polished on 160×80 with Adam (probe = 0.5,
+stop rule 2e-4). All results below are cold-reproducible, I/ν = 60, clearance 0.1, no overhang, budget 30.72.
+
+| run | start | final state | Δp forward | Δp reverse | D contacts | D mid-lead | shape |
+|---|---|---|---|---|---|---|---|
+| gap01s | old objective | 30 | 19.67 | 21.95 | 1.116 | 1.231 | large obstacle (R0 0.32) sealing the upper passage |
+| probe60 | re080s design, probe objective | 60 | 19.41 | 22.00 | 1.133 | 1.279 | same family, 96 to 98% of the current below |
+| gsp1 | global search #1 (coarse 1.136) | 90 | 18.12 | 20.45 | 1.128 | 1.307 | small obstacle (R0 0.12) with a downward hook at (2.23, -0.21); chamber offset downward; 16% of the current above in forward, 27% in reverse |
+| gsp2 | global search #2 (coarse 1.112) | 60 | 17.75 | 19.68 | 1.109 | 1.276 | small obstacle (R0 0.08) centered at (2.24, 0.03) in a wide symmetric chamber; current splits 50/50 |
+| gsp3 | global search #3 (coarse 1.103) | 45 | 17.77 | 19.68 | 1.108 | 1.273 | same as gsp2 (obstacle at (2.27, 0.03)) |
+
+Findings. (1) The global search found a basin (gsp1) with higher mid-lead D than the reference family, 1.307 against
+1.279, so the reference was a local optimum for this objective. (2) Candidates #2 and #3 converged to the same shape,
+a small central splitter in a wide chamber after a gently widening inlet, which reaches 1.27 to 1.28, level with the
+reference by a completely different mechanism. (3) At the contacts all four designs sit within 1.108 to 1.133; the
+spread is in the mid-lead measure. (4) Three distinct families within 0.03 of each other suggests D ≈ 1.3 mid-lead is
+close to what this parametrization allows at I/ν = 60, but with the search unconverged this is "best found after a
+global search", not a proven optimum.

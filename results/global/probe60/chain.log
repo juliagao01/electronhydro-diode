@@ -1,0 +1,10 @@
+START probe60 gap=0.1 Sun Nov 15 12:51:36 MST 2026
+BATCH 1 done: last=out/probe60/state_0015.jld2 mean|ΔJ|=3.214e-03 Sun Nov 15 13:08:14 MST 2026
+BATCH 2 done: last=out/probe60/state_0030.jld2 mean|ΔJ|=1.280e-03 Sun Nov 15 13:27:15 MST 2026
+BATCH 3 done: last=out/probe60/state_0045.jld2 mean|ΔJ|=8.878e-04 Sun Nov 15 13:48:59 MST 2026
+BATCH 4 done: last=out/probe60/state_0060.jld2 mean|ΔJ|=1.463e-04 Sun Nov 15 14:02:55 MST 2026
+CONVERGED at out/probe60/state_0060.jld2
+STAGE sparse scan (every 5th state over the last 40) to 60
+last cold-reproducible state: 60
+FINAL Di: state  60  warm-run Di=1.1335  cold Di=1.1335  Δp=(19.410, 22.001)
+probe60 DONE Sun Nov 15 14:27:09 MST 2026
