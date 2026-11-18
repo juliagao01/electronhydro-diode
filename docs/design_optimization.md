@@ -710,3 +710,27 @@ reference by a completely different mechanism. (3) At the contacts all four desi
 spread is in the mid-lead measure. (4) Three distinct families within 0.03 of each other suggests D ≈ 1.3 mid-lead is
 close to what this parametrization allows at I/ν = 60, but with the search unconverged this is "best found after a
 global search", not a proven optimum.
+
+### Finer-mesh check of the four designs (`mesh_eval.jl`, `mesh_chain.sh`, 2026-11-17)
+
+Cold solves of the saved shapes at 1.25× and 1.5× the working resolution, I/ν = 60.
+
+| design | mesh | Δp forward | Δp reverse | D contacts | D mid-lead |
+|---|---|---|---|---|---|
+| probe60 | 160×80 | 19.41 | 22.00 | 1.133 | 1.279 |
+| | 200×100 | 17.03 | 19.45 | 1.142 | 1.281 |
+| | 240×120 | 15.44 | 17.76 | 1.150 | 1.281 |
+| gsp1 | 160×80 | 18.12 | 20.45 | 1.128 | 1.307 |
+| | 200×100 | 15.79 | 17.92 | 1.135 | 1.307 |
+| | 240×120 | 14.25 | 16.27 | 1.142 | 1.306 |
+| gsp2 | 160×80 | 17.75 | 19.68 | 1.109 | 1.276 |
+| | 200×100 | 15.44 | 17.22 | 1.115 | 1.278 |
+| | 240×120 | 13.92 | 15.60 | 1.121 | 1.278 |
+| gsp3 | 160×80 | 17.77 | 19.68 | 1.108 | 1.273 |
+| | 200×100 | 15.46 | 17.22 | 1.113 | 1.274 |
+| | 240×120 | 13.93 | 15.60 | 1.120 | 1.275 |
+
+The mid-lead D changes by at most 0.002 per design, so the ranking (gsp1 ahead by 0.025 to 0.03) is not mesh noise.
+The contact drops are not converged: Δp falls about 21% from 160×80 to 240×120 and contact D rises about 0.013 in
+every design. The reverse minus forward drop is nearly mesh-independent (probe60: 2.59, 2.42, 2.32 at contacts;
+2.47, 2.30, 2.19 mid-lead), i.e. the refinement removes mostly reciprocal lead resistance.

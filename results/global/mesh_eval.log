@@ -1,0 +1,13 @@
+out/probe60/state_0060.jld2  160x80  Δp_fwd=19.410 Δp_rev=22.001 D=1.1335  mid-lead: fwd=8.855 rev=11.322 D=1.2786  312s
+out/probe60/state_0060.jld2  200x100  Δp_fwd=17.025 Δp_rev=19.449 D=1.1424  mid-lead: fwd=8.195 rev=10.494 D=1.2806  316s
+out/probe60/state_0060.jld2  240x120  Δp_fwd=15.439 Δp_rev=17.759 D=1.1503  mid-lead: fwd=7.814 rev=10.008 D=1.2809  392s
+out/gsp1/state_0090.jld2  160x80  Δp_fwd=18.123 Δp_rev=20.451 D=1.1284  mid-lead: fwd=7.357 rev=9.620 D=1.3075  182s
+out/gsp1/state_0090.jld2  200x100  Δp_fwd=15.789 Δp_rev=17.921 D=1.1350  mid-lead: fwd=6.732 rev=8.800 D=1.3072  173s
+out/gsp1/state_0090.jld2  240x120  Δp_fwd=14.248 Δp_rev=16.266 D=1.1416  mid-lead: fwd=6.388 rev=8.343 D=1.3060  263s
+out/gsp2/state_0060.jld2  160x80  Δp_fwd=17.751 Δp_rev=19.678 D=1.1085  mid-lead: fwd=6.925 rev=8.838 D=1.2762  130s
+out/gsp2/state_0060.jld2  200x100  Δp_fwd=15.444 Δp_rev=17.217 D=1.1148  mid-lead: fwd=6.331 rev=8.089 D=1.2777  186s
+out/gsp2/state_0060.jld2  240x120  Δp_fwd=13.915 Δp_rev=15.601 D=1.1212  mid-lead: fwd=6.001 rev=7.671 D=1.2784  231s
+out/gsp3/state_0045.jld2  160x80  Δp_fwd=17.772 Δp_rev=19.683 D=1.1076  mid-lead: fwd=6.947 rev=8.844 D=1.2731  125s
+out/gsp3/state_0045.jld2  200x100  Δp_fwd=15.463 Δp_rev=17.216 D=1.1134  mid-lead: fwd=6.350 rev=8.087 D=1.2735  182s
+out/gsp3/state_0045.jld2  240x120  Δp_fwd=13.933 Δp_rev=15.602 D=1.1198  mid-lead: fwd=6.019 rev=7.673 D=1.2747  211s
+MESH DONE Tue Nov 17 23:49:35 MST 2026
