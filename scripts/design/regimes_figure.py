@@ -6,15 +6,15 @@ import matplotlib.pyplot as plt
 
 rng = np.random.default_rng(4)
 BLUE, WALL, RED = "#1f6fb5", "#9a9a9a", "#c0392b"
-fig, axes = plt.subplots(1, 3, figsize=(13, 4.3), facecolor="white")
+fig, axes = plt.subplots(1, 3, figsize=(9.6, 4.3), facecolor="white")
 
 def channel(ax, title, sub, scale):
-    ax.set_xlim(0, 4); ax.set_ylim(-1.15, 1.75); ax.set_aspect("equal"); ax.axis("off")
+    ax.set_xlim(0, 4); ax.set_ylim(-1.35, 1.75); ax.axis("off")
     for y0 in (0.6, -0.78):
         ax.add_patch(plt.Rectangle((0, y0), 4, 0.18, color=WALL, lw=0))
-    ax.text(2, 1.52, title, ha="center", va="center", fontsize=17, fontweight="bold")
-    ax.text(2, 1.12, sub, ha="center", va="center", fontsize=11.5, color="#333333")
-    ax.text(2, -1.02, scale, ha="center", va="center", fontsize=11.5, color="#333333")
+    ax.text(2, 1.55, title, ha="center", va="center", fontsize=17, fontweight="bold")
+    ax.text(2, 1.05, sub, ha="center", va="center", fontsize=11.5, color="#333333")
+    ax.text(2, -1.08, scale, ha="center", va="center", fontsize=11.5, color="#333333")
 
 def path(ax, xs, ys, arrow=True):
     ax.plot(xs, ys, color=BLUE, lw=1.8, solid_capstyle="round", zorder=3)
@@ -25,7 +25,7 @@ def path(ax, xs, ys, arrow=True):
 
 # ballistic: straight flights, bouncing only off the walls
 ax = axes[0]
-channel(ax, "Ballistic", "straight paths, collisions only with the walls", "mean free path  >  channel width")
+channel(ax, "Ballistic", "straight paths, collisions\nonly with the walls", "mean free path >\nchannel width")
 for y0, slope, xend in ((-0.35, 0.95, 3.85), (0.35, -0.42, 3.55)):
     xs, ys, x, y, sl = [0.15], [y0], 0.15, y0, slope
     while x < xend:
@@ -40,7 +40,7 @@ for y0, slope, xend in ((-0.35, 0.95, 3.85), (0.35, -0.42, 3.55)):
 
 # hydrodynamic: collective flow, fastest in the middle (Poiseuille profile)
 ax = axes[1]
-channel(ax, "Hydrodynamic", "electrons collide with each other and flow like a fluid", "electron-electron collisions dominate")
+channel(ax, "Hydrodynamic", "electrons collide with each\nother and flow like a fluid", "electron-electron\ncollisions dominate")
 for y in np.linspace(-0.45, 0.45, 7):
     v = 1 - (y / 0.6) ** 2
     ax.annotate("", xy=(0.35 + 1.25 * v, y), xytext=(0.35, y),
@@ -53,7 +53,7 @@ for x0 in (0.35, 2.25):
 
 # Ohmic: random scattering off impurities and vibrations, slow net drift
 ax = axes[2]
-channel(ax, "Ohmic", "scattering off impurities and lattice vibrations", "mean free path  <  channel width  (red: scattering sites)")
+channel(ax, "Ohmic", "scattering off impurities\nand lattice vibrations", "mean free path < channel width\n(red: scattering sites)")
 for y0 in (0.1,):
     xs, ys = [0.15], [y0]
     while xs[-1] < 3.6:
