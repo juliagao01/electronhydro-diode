@@ -734,3 +734,26 @@ The mid-lead D changes by at most 0.002 per design, so the ranking (gsp1 ahead b
 The contact drops are not converged: Δp falls about 21% from 160×80 to 240×120 and contact D rises about 0.013 in
 every design. The reverse minus forward drop is nearly mesh-independent (probe60: 2.59, 2.42, 2.32 at contacts;
 2.47, 2.30, 2.19 mid-lead), i.e. the refinement removes mostly reciprocal lead resistance.
+
+### Longer search and two more seeds (`global_chain2.sh`, 2026-11-17/20)
+
+gs60 (seed 1) continued to 24 generations, 1000 solves: best coarse score unchanged from generation 10 to 24 (1.136),
+median rising 0.064 to 0.098, so that search settled on the candidate that polishes into gsp1. Two further searches
+(gs61 seed 2, gs62 seed 3; 12 generations each) were not settled: best coarse D 1.097 (jump at generation 12) and
+1.131. Top two of each polished as before; all cold-reproducible and converged by the 2e-4 rule.
+
+| run | Δp forward | Δp reverse | D contacts | D mid-lead | shape |
+|---|---|---|---|---|---|
+| gsp1 (seed 1 #1) | 18.12 | 20.45 | 1.128 | 1.307 | small hooked obstacle in the stream, chamber offset downward |
+| probe60 (reference family) | 19.41 | 22.00 | 1.133 | 1.279 | large obstacle sealing the upper passage |
+| gsp2, gsp3 (seed 1 #2, #3) | 17.75 | 19.68 | 1.109 | 1.276 | small central splitter, 50/50 |
+| gs61p1 (seed 2 #1) | 16.74 | 18.24 | 1.090 | 1.256 | obstacle below the centerline at (1.92, -0.24), ramp on the lower wall; forward current straight through above it, reverse 53% detours below |
+| gs61p2 (seed 2 #2) | 16.83 | 18.26 | 1.085 | 1.238 | |
+| gs62p1 (seed 3 #1) | 16.77 | 18.25 | 1.089 | 1.252 | mirror image of gs61p1: obstacle above at (1.96, 0.21), ramp on the upper wall; reverse 53% detours above |
+| gs62p2b (seed 3 #2, restarted from state 18 after a crash) | 16.72 | 18.25 | 1.092 | 1.260 | |
+
+Findings. Seeds 2 and 3 independently reached the same family (mirror images, Δp equal to 0.03): a straight-through
+forward path and a reverse path deflected by a wall ramp into a loop around the obstacle, the closest thing to a
+Tesla-valve mechanism seen here. It is repeatable but ranks below gsp1 (1.25 to 1.26 against 1.307). The three seeds
+therefore do not agree on one optimum: four distinct families lie between 1.25 and 1.31 mid-lead. gsp1 remains the
+best found; the claim supported is "best of three independent global searches", with seeds 2 and 3 unconverged.

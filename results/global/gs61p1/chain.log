@@ -1,0 +1,13 @@
+START gs61p1 gap=0.1 Wed Nov 18 12:45:59 MST 2026
+BATCH 1 done: last=out/gs61p1/state_0015.jld2 mean|ΔJ|=1.985e-03 Wed Nov 18 14:01:03 MST 2026
+BATCH 2 done: last=out/gs61p1/state_0030.jld2 mean|ΔJ|=1.233e-03 Wed Nov 18 20:27:22 MST 2026
+BATCH 3 done: last=out/gs61p1/state_0045.jld2 mean|ΔJ|=6.317e-04 Wed Nov 18 21:07:11 MST 2026
+BATCH 4 done: last=out/gs61p1/state_0060.jld2 mean|ΔJ|=8.069e-04 Wed Nov 18 21:23:46 MST 2026
+BATCH 5 done: last=out/gs61p1/state_0075.jld2 mean|ΔJ|=1.102e-03 Wed Nov 18 21:49:02 MST 2026
+BATCH 6 done: last=out/gs61p1/state_0090.jld2 mean|ΔJ|=4.056e-04 Wed Nov 18 22:04:26 MST 2026
+BATCH 7 done: last=out/gs61p1/state_0105.jld2 mean|ΔJ|=1.530e-04 Wed Nov 18 22:24:18 MST 2026
+CONVERGED at out/gs61p1/state_0105.jld2
+STAGE sparse scan (every 5th state over the last 40) to 105
+last cold-reproducible state: 105
+FINAL Di: state 105  warm-run Di=1.0898  cold Di=1.0898  Δp=(16.741, 18.244)
+gs61p1 DONE Wed Nov 18 22:51:42 MST 2026

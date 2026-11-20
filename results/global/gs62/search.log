@@ -1,0 +1,50 @@
+gen 0 cand  1  score=-0.0192  D_probe=0.9899  D_contact=0.9967  Δp_fwd=32.86
+gen 0 cand  3  score=-0.0068  D_probe=1.0006  D_contact=1.0001  Δp_fwd=32.65
+gen 0 cand  5  score=-0.0335  D_probe=0.9849  D_contact=0.9947  Δp_fwd=33.80
+gen 0 cand  6  score=-0.0627  D_probe=0.9961  D_contact=1.0000  Δp_fwd=36.47
+gen 0 cand  7  score=-0.0140  D_probe=0.9968  D_contact=0.9990  Δp_fwd=33.06
+gen 0 cand  9  score= 0.0250  D_probe=1.0331  D_contact=1.0112  Δp_fwd=32.67
+gen 0 cand 10  score=-0.0278  D_probe=1.0782  D_contact=1.0416  Δp_fwd=38.55
+gen 0 cand 14  score=-0.0505  D_probe=0.9796  D_contact=0.9924  Δp_fwd=34.72
+gen 0 cand 15  score=-0.0142  D_probe=1.0006  D_contact=1.0003  Δp_fwd=33.48
+gen 0 cand 16  score=-0.2355  D_probe=0.9909  D_contact=0.9986  Δp_fwd=43.01
+gen 0 cand 17  score= 0.0110  D_probe=1.0333  D_contact=1.0127  Δp_fwd=34.10
+gen 0 cand 18  score= 0.0117  D_probe=1.0320  D_contact=1.0133  Δp_fwd=33.94
+gen 0 cand 19  score=-0.0184  D_probe=0.9994  D_contact=0.9995  Δp_fwd=33.76
+gen 0 cand 20  score= 0.0031  D_probe=1.0104  D_contact=1.0035  Δp_fwd=32.63
+gen 0 cand 21  score= 0.0964  D_probe=1.1130  D_contact=1.0393  Δp_fwd=33.04
+gen 0 cand 22  score=-0.0429  D_probe=0.9875  D_contact=0.9942  Δp_fwd=34.74
+gen 0 cand 23  score=-0.0529  D_probe=0.9755  D_contact=0.9906  Δp_fwd=34.58
+gen 0 cand 26  score= 0.0166  D_probe=1.0270  D_contact=1.0094  Δp_fwd=32.98
+gen 0 cand 27  score=-0.1086  D_probe=0.9269  D_contact=0.9713  Δp_fwd=34.91
+gen 0 cand 29  score=-0.1869  D_probe=0.9827  D_contact=0.9943  Δp_fwd=41.10
+gen 0 cand 30  score=-0.0026  D_probe=1.0112  D_contact=1.0044  Δp_fwd=33.37
+gen 0 cand 31  score= 0.0249  D_probe=1.0315  D_contact=1.0105  Δp_fwd=32.46
+gen 0 cand 32  score=-0.0035  D_probe=1.0125  D_contact=1.0048  Δp_fwd=33.59
+gen 0 cand 34  score=-0.0448  D_probe=0.9757  D_contact=0.9905  Δp_fwd=33.97
+gen 0 cand 36  score=-0.2583  D_probe=1.0276  D_contact=1.0224  Δp_fwd=44.82
+gen 0 cand 38  score=-0.0908  D_probe=1.0531  D_contact=1.0310  Δp_fwd=40.12
+GEN  1  best score=0.0964 (D≈1.1012)  median=-0.0192  feasible=32/40  evals=80  1228s
+GEN  2  best score=0.0964 (D≈1.1012)  median=-0.0053  feasible=37/40  evals=120  894s
+GEN  3  best score=0.0964 (D≈1.1012)  median=-0.0051  feasible=39/40  evals=160  1175s
+GEN  4  best score=0.0964 (D≈1.1012)  median=0.0008  feasible=40/40  evals=200  1902s
+GEN  5  best score=0.1228 (D≈1.1307)  median=0.0039  feasible=40/40  evals=240  820s
+GEN  6  best score=0.1228 (D≈1.1307)  median=0.0093  feasible=40/40  evals=280  1964s
+GEN  7  best score=0.1228 (D≈1.1307)  median=0.0117  feasible=40/40  evals=320  2007s
+GEN  8  best score=0.1228 (D≈1.1307)  median=0.0222  feasible=40/40  evals=360  977s
+GEN  9  best score=0.1228 (D≈1.1307)  median=0.0237  feasible=40/40  evals=400  1831s
+GEN 10  best score=0.1228 (D≈1.1307)  median=0.0302  feasible=40/40  evals=440  2025s
+GEN 11  best score=0.1228 (D≈1.1307)  median=0.0355  feasible=40/40  evals=480  807s
+GEN 12  best score=0.1228 (D≈1.1307)  median=0.0450  feasible=40/40  evals=520  1021s
+FINAL ranking (score, obstacle x0 y0 R0):
+  #1  score=0.1228  D≈1.1307  x0=1.94 y0=0.12 R0=0.08
+  #2  score=0.1084  D≈1.1145  x0=1.80 y0=0.24 R0=0.10
+  #3  score=0.0964  D≈1.1012  x0=1.88 y0=0.10 R0=0.14
+  #4  score=0.0875  D≈1.0914  x0=2.50 y0=-0.10 R0=0.12
+  #5  score=0.0856  D≈1.0894  x0=2.01 y0=0.27 R0=0.08
+  #6  score=0.0843  D≈1.0880  x0=1.78 y0=0.15 R0=0.11
+  #7  score=0.0751  D≈1.0780  x0=2.41 y0=-0.06 R0=0.18
+  #8  score=0.0685  D≈1.0710  x0=1.75 y0=0.11 R0=0.13
+  #9  score=0.0661  D≈1.0683  x0=1.84 y0=0.18 R0=0.08
+  #10  score=0.0649  D≈1.0671  x0=2.35 y0=-0.04 R0=0.28
+SEARCH DONE

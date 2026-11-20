@@ -1,0 +1,21 @@
+  [solve_density] warm start failed (right→left); retrying cold
+  [solve_density] cold start failed (right→left); continuation in I
+state  50  warm-run Di=1.0838  cold Di=1.0838  Δp=(16.741, 18.143)
+  [solve_density] warm start failed (right→left); retrying cold
+  [solve_density] cold start failed (right→left); continuation in I
+state  55  warm-run Di=1.0873  cold Di=1.0873  Δp=(16.695, 18.153)
+state  60  warm-run Di=1.0891  cold Di=1.0891  Δp=(16.687, 18.174)
+state  65  warm-run Di=1.0902  cold Di=1.0902  Δp=(16.678, 18.182)
+state  70  warm-run Di=1.0914  cold Di=1.0914  Δp=(16.708, 18.235)
+  [solve_density] warm start failed (right→left); retrying cold
+  [solve_density] cold start failed (right→left); continuation in I
+state  75  warm-run Di=1.0917  cold Di=1.0917  Δp=(16.731, 18.265)
+  [solve_density] warm start failed (right→left); retrying cold
+  [solve_density] cold start failed (right→left); continuation in I
+state  80  warm-run Di=1.0916  cold Di=1.0916  Δp=(16.732, 18.265)
+  [solve_density] warm start failed (right→left); retrying cold
+  [solve_density] cold start failed (right→left); continuation in I
+state  85  warm-run Di=1.0915  cold Di=1.0915  Δp=(16.720, 18.249)
+  [solve_density] warm start failed (right→left); retrying cold
+  [solve_density] cold start failed (right→left); continuation in I
+state  90  warm-run Di=1.0916  cold Di=1.0916  Δp=(16.721, 18.252)

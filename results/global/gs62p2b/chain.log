@@ -1,0 +1,12 @@
+START gs62p2b gap=0.1 Thu Nov 19 19:41:33 MST 2026
+BATCH 1 done: last=out/gs62p2b/state_0015.jld2 mean|ΔJ|=9.003e-04 Thu Nov 19 20:20:20 MST 2026
+BATCH 2 done: last=out/gs62p2b/state_0030.jld2 mean|ΔJ|=5.867e-04 Thu Nov 19 21:02:35 MST 2026
+BATCH 3 done: last=out/gs62p2b/state_0045.jld2 mean|ΔJ|=5.680e-04 Thu Nov 19 21:28:58 MST 2026
+BATCH 4 done: last=out/gs62p2b/state_0060.jld2 mean|ΔJ|=1.399e-03 Thu Nov 19 21:55:26 MST 2026
+BATCH 5 done: last=out/gs62p2b/state_0075.jld2 mean|ΔJ|=2.463e-04 Thu Nov 19 22:09:31 MST 2026
+BATCH 6 done: last=out/gs62p2b/state_0090.jld2 mean|ΔJ|=2.776e-05 Thu Nov 19 22:32:37 MST 2026
+CONVERGED at out/gs62p2b/state_0090.jld2
+STAGE sparse scan (every 5th state over the last 40) to 90
+last cold-reproducible state: 90
+FINAL Di: state  90  warm-run Di=1.0916  cold Di=1.0916  Δp=(16.721, 18.252)
+gs62p2b DONE Fri Nov 20 11:04:18 MST 2026

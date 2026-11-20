@@ -52,3 +52,30 @@ FINAL ranking (score, obstacle x0 y0 R0):
   #9  score=0.0793  D≈1.0826  x0=1.85 y0=0.09 R0=0.08
   #10  score=0.0774  D≈1.0805  x0=2.21 y0=-0.08 R0=0.13
 SEARCH DONE
+resumed at generation 12
+GEN 13  best score=0.1275 (D≈1.1360)  median=0.0678  feasible=40/40  evals=560  1995s
+GEN 14  best score=0.1275 (D≈1.1360)  median=0.0706  feasible=40/40  evals=600  2082s
+GEN 15  best score=0.1275 (D≈1.1360)  median=0.0738  feasible=40/40  evals=640  1394s
+GEN 16  best score=0.1275 (D≈1.1360)  median=0.0759  feasible=40/40  evals=680  1395s
+GEN 17  best score=0.1275 (D≈1.1360)  median=0.0796  feasible=40/40  evals=720  1922s
+GEN 18  best score=0.1275 (D≈1.1360)  median=0.0803  feasible=40/40  evals=760  1014s
+  no result: Newton solver did not converge after 60 iterations. Final residual norm: 0.0008711275622433207
+GEN 19  best score=0.1275 (D≈1.1360)  median=0.0850  feasible=40/40  evals=800  2182s
+GEN 20  best score=0.1275 (D≈1.1360)  median=0.0936  feasible=40/40  evals=840  1387s
+  no result: Newton solver did not converge after 60 iterations. Final residual norm: 0.0017108481208633342
+GEN 21  best score=0.1275 (D≈1.1360)  median=0.0939  feasible=40/40  evals=880  1515s
+GEN 22  best score=0.1275 (D≈1.1360)  median=0.0964  feasible=40/40  evals=920  2005s
+GEN 23  best score=0.1275 (D≈1.1360)  median=0.0964  feasible=40/40  evals=960  1220s
+GEN 24  best score=0.1275 (D≈1.1360)  median=0.0983  feasible=40/40  evals=1000  1418s
+FINAL ranking (score, obstacle x0 y0 R0):
+  #1  score=0.1275  D≈1.1360  x0=2.14 y0=0.14 R0=0.08
+  #2  score=0.1261  D≈1.1344  x0=2.01 y0=-0.04 R0=0.09
+  #3  score=0.1212  D≈1.1288  x0=1.85 y0=-0.08 R0=0.12
+  #4  score=0.1187  D≈1.1261  x0=2.21 y0=-0.08 R0=0.10
+  #5  score=0.1140  D≈1.1207  x0=2.14 y0=-0.29 R0=0.20
+  #6  score=0.1136  D≈1.1203  x0=1.92 y0=-0.13 R0=0.17
+  #7  score=0.1134  D≈1.1200  x0=1.92 y0=-0.13 R0=0.08
+  #8  score=0.1116  D≈1.1181  x0=2.33 y0=-0.31 R0=0.16
+  #9  score=0.1110  D≈1.1174  x0=2.28 y0=-0.11 R0=0.11
+  #10  score=0.1108  D≈1.1171  x0=2.15 y0=0.14 R0=0.12
+SEARCH DONE
