@@ -774,3 +774,30 @@ the forward current below it) while keeping the hook and the offset chamber. Swi
 reference family's mid-lead D from 1.399 to 1.556 at the cost of contact D (1.288 to 1.254). The mid-lead ratio
 depends on probe position (probes 0.5 from each contact here); more than half of the contact Δp is reciprocal lead
 resistance.
+
+### Checks of g120: finer mesh and current sweep (`g120_checks.sh`, `re_eval_probe.jl`, 2026-11-24)
+
+Cold solves of the fixed g120 shape (state 135).
+
+| mesh, I/ν = 120 | Δp forward | Δp reverse | D contacts | D mid-lead |
+|---|---|---|---|---|
+| 160×80 | 43.22 | 55.30 | 1.279 | 1.669 |
+| 200×100 | 37.93 | 49.14 | 1.296 | 1.683 |
+| 240×120 | 34.62 | 45.11 | 1.303 | 1.673 |
+
+| I/ν, 160×80 | Δp forward | Δp reverse | D contacts | D mid-lead |
+|---|---|---|---|---|
+| 40 | 11.90 | 12.28 | 1.032 | 1.080 |
+| 60 | 18.80 | 20.54 | 1.092 | 1.226 |
+| 80 | 26.29 | 30.45 | 1.158 | 1.385 |
+| 100 | 34.40 | 42.04 | 1.222 | 1.537 |
+| 120 | 43.22 | 55.30 | 1.279 | 1.669 |
+| 140 | 52.82 | 70.16 | 1.328 | 1.768 |
+| 160 | 63.29 | 86.54 | 1.367 | 1.831 |
+| 180 | 74.70 | 104.35 | 1.397 | 1.863 |
+| 200 | 87.06 | 123.54 | 1.419 | 1.873 |
+
+Mid-lead D is mesh-stable to about 0.01 (contact drops again fall about 20%). Steady solutions exist from a cold start
+at every current up to 200; the mid-lead D rises monotonically and flattens near 1.87. At I/ν = 60 this shape gives
+1.226, below gsp1 (1.307), so the best shape does depend on the design current. Steady existence says nothing about
+stability: above some current the real flow may be unsteady, which this solver cannot detect.

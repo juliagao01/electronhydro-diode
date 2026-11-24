@@ -1,0 +1,12 @@
+out/g120/state_0135.jld2  200x100  Δp_fwd=37.928 Δp_rev=49.144 D=1.2957  mid-lead: fwd=19.660 rev=33.078 D=1.6826  948s
+out/g120/state_0135.jld2  240x120  Δp_fwd=34.623 Δp_rev=45.107 D=1.3028  mid-lead: fwd=18.700 rev=31.288 D=1.6731  505s
+out/g120/state_0135.jld2  I/ν=40  Δp_fwd=11.903 Δp_rev=12.278 D=1.0316  mid-lead: fwd=4.792 rev=5.174 D=1.0797
+out/g120/state_0135.jld2  I/ν=60  Δp_fwd=18.803 Δp_rev=20.540 D=1.0924  mid-lead: fwd=8.025 rev=9.842 D=1.2264
+out/g120/state_0135.jld2  I/ν=80  Δp_fwd=26.289 Δp_rev=30.451 D=1.1583  mid-lead: fwd=11.806 rev=16.355 D=1.3853
+out/g120/state_0135.jld2  I/ν=100  Δp_fwd=34.402 Δp_rev=42.035 D=1.2219  mid-lead: fwd=16.216 rev=24.931 D=1.5374
+out/g120/state_0135.jld2  I/ν=120  Δp_fwd=43.217 Δp_rev=55.295 D=1.2795  mid-lead: fwd=21.368 rev=35.663 D=1.6690
+out/g120/state_0135.jld2  I/ν=140  Δp_fwd=52.819 Δp_rev=70.159 D=1.3283  mid-lead: fwd=27.388 rev=48.420 D=1.7679
+out/g120/state_0135.jld2  I/ν=160  Δp_fwd=63.292 Δp_rev=86.536 D=1.3673  mid-lead: fwd=34.387 rev=62.958 D=1.8309
+out/g120/state_0135.jld2  I/ν=180  Δp_fwd=74.695 Δp_rev=104.350 D=1.3970  mid-lead: fwd=42.436 rev=79.057 D=1.8629
+out/g120/state_0135.jld2  I/ν=200  Δp_fwd=87.063 Δp_rev=123.535 D=1.4189  mid-lead: fwd=51.566 rev=96.576 D=1.8729
+CHECKS DONE Tue Nov 24 11:11:20 MST 2026
