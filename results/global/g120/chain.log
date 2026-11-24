@@ -1,0 +1,15 @@
+START g120 gap=0.1 Mon Nov 23 14:02:40 MST 2026
+BATCH 1 done: last=out/g120/state_0015.jld2 mean|ΔJ|=3.418e-03 Mon Nov 23 14:27:29 MST 2026
+BATCH 2 done: last=out/g120/state_0030.jld2 mean|ΔJ|=7.681e-04 Mon Nov 23 14:44:56 MST 2026
+BATCH 3 done: last=out/g120/state_0045.jld2 mean|ΔJ|=2.184e-03 Mon Nov 23 15:04:05 MST 2026
+BATCH 4 done: last=out/g120/state_0060.jld2 mean|ΔJ|=2.748e-03 Mon Nov 23 15:19:05 MST 2026
+BATCH 5 done: last=out/g120/state_0075.jld2 mean|ΔJ|=1.270e-03 Mon Nov 23 17:31:51 MST 2026
+BATCH 6 done: last=out/g120/state_0090.jld2 mean|ΔJ|=1.140e-03 Mon Nov 23 21:24:23 MST 2026
+BATCH 7 done: last=out/g120/state_0105.jld2 mean|ΔJ|=7.559e-04 Mon Nov 23 21:46:37 MST 2026
+BATCH 8 done: last=out/g120/state_0120.jld2 mean|ΔJ|=2.116e-04 Mon Nov 23 22:12:18 MST 2026
+BATCH 9 done: last=out/g120/state_0135.jld2 mean|ΔJ|=8.603e-05 Mon Nov 23 22:35:38 MST 2026
+CONVERGED at out/g120/state_0135.jld2
+STAGE sparse scan (every 5th state over the last 40) to 135
+last cold-reproducible state: 135
+FINAL Di: state 135  warm-run Di=1.2795  cold Di=1.2795  Δp=(43.217, 55.295)
+g120 DONE Mon Nov 23 23:01:11 MST 2026

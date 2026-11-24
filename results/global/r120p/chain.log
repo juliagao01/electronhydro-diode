@@ -1,0 +1,16 @@
+START r120p gap=0.1 Mon Nov 23 23:01:11 MST 2026
+BATCH 1 done: last=out/r120p/state_0015.jld2 mean|ΔJ|=8.447e-03 Tue Nov 24 00:17:18 MST 2026
+BATCH 2 done: last=out/r120p/state_0030.jld2 mean|ΔJ|=1.323e-03 Tue Nov 24 00:37:43 MST 2026
+BATCH 3 done: last=out/r120p/state_0045.jld2 mean|ΔJ|=1.184e-03 Tue Nov 24 00:52:04 MST 2026
+BATCH 4 done: last=out/r120p/state_0060.jld2 mean|ΔJ|=2.698e-04 Tue Nov 24 01:14:21 MST 2026
+BATCH 5 done: last=out/r120p/state_0075.jld2 mean|ΔJ|=1.075e-03 Tue Nov 24 01:28:04 MST 2026
+BATCH 6 done: last=out/r120p/state_0090.jld2 mean|ΔJ|=1.254e-03 Tue Nov 24 01:51:51 MST 2026
+BATCH 7 done: last=out/r120p/state_0105.jld2 mean|ΔJ|=2.129e-04 Tue Nov 24 02:05:04 MST 2026
+BATCH 8 done: last=out/r120p/state_0120.jld2 mean|ΔJ|=1.199e-03 Tue Nov 24 02:27:52 MST 2026
+BATCH 9 done: last=out/r120p/state_0135.jld2 mean|ΔJ|=2.192e-04 Tue Nov 24 02:42:24 MST 2026
+BATCH 10 done: last=out/r120p/state_0150.jld2 mean|ΔJ|=2.433e-04 Tue Nov 24 03:06:52 MST 2026
+BATCH 11 done: last=out/r120p/state_0165.jld2 mean|ΔJ|=2.614e-04 Tue Nov 24 03:21:26 MST 2026
+STAGE sparse scan (every 5th state over the last 40) to 180
+last cold-reproducible state: 180
+FINAL Di: state 180  warm-run Di=1.2539  cold Di=1.2539  Δp=(45.541, 57.102)
+r120p DONE Tue Nov 24 05:19:00 MST 2026

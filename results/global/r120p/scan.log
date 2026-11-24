@@ -1,0 +1,17 @@
+state 140  warm-run Di=1.2565  cold Di=1.2565  Δp=(46.105, 57.931)
+state 145  warm-run Di=1.2566  cold Di=1.2566  Δp=(46.070, 57.892)
+state 150  warm-run Di=1.2565  cold Di=1.2565  Δp=(46.032, 57.839)
+  [solve_density] warm start failed (left→right); retrying cold
+  [solve_density] cold start failed (left→right); continuation in I
+state 155  warm-run Di=1.2555  cold Di=1.2555  Δp=(45.973, 57.721)
+  [solve_density] warm start failed (left→right); retrying cold
+  [solve_density] cold start failed (left→right); continuation in I
+state 160  warm-run Di=1.2546  cold Di=1.2546  Δp=(45.891, 57.574)
+state 165  warm-run Di=1.2547  cold Di=1.2547  Δp=(45.776, 57.434)
+  [solve_density] warm start failed (left→right); retrying cold
+  [solve_density] cold start failed (left→right); continuation in I
+state 170  warm-run Di=1.2541  cold Di=1.2541  Δp=(45.649, 57.249)
+state 175  warm-run Di=1.2544  cold Di=1.2544  Δp=(45.539, 57.124)
+  [solve_density] warm start failed (left→right); retrying cold
+  [solve_density] cold start failed (left→right); continuation in I
+state 180  warm-run Di=1.2539  cold Di=1.2539  Δp=(45.541, 57.102)

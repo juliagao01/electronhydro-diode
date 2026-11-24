@@ -757,3 +757,20 @@ forward path and a reverse path deflected by a wall ramp into a loop around the 
 Tesla-valve mechanism seen here. It is repeatable but ranks below gsp1 (1.25 to 1.26 against 1.307). The three seeds
 therefore do not agree on one optimum: four distinct families lie between 1.25 and 1.31 mid-lead. gsp1 remains the
 best found; the claim supported is "best of three independent global searches", with seeds 2 and 3 unconverged.
+
+### I/ν = 120 with the mid-lead objective (`re120_chain.sh`, 2026-11-23/24)
+
+Both families re-optimized at I/ν = 120 with probe = 0.5 (default relative budget, clearance 0.1, no overhang, stop 2e-4).
+
+| run | start | final state | Δp forward | Δp reverse | D contacts | D mid-lead | ended by |
+|---|---|---|---|---|---|---|---|
+| re120s | (contact objective) | 75 | 52.14 | 67.14 | 1.288 | 1.399 | plateau 1e-3 |
+| r120p | re120s state 75 | 180 | 45.54 | 57.10 | 1.254 | 1.556 | batch cap (mean abs ΔJ 2.6e-4, still creeping) |
+| g120 | gsp1 state 90 (I/ν = 60) | 135 | 43.22 | 55.30 | 1.279 | 1.669 | converged 2e-4 |
+
+Both cold-reproducible. The global-search design keeps and widens its lead with current: +0.03 at I/ν = 60, +0.11 at
+120. Its shape moved toward the reference family (obstacle R0 0.12 to 0.16, nearly closing the upper passage, 90% of
+the forward current below it) while keeping the hook and the offset chamber. Switching the objective alone lifted the
+reference family's mid-lead D from 1.399 to 1.556 at the cost of contact D (1.288 to 1.254). The mid-lead ratio
+depends on probe position (probes 0.5 from each contact here); more than half of the contact Δp is reciprocal lead
+resistance.
