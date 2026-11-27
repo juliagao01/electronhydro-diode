@@ -1,0 +1,7 @@
+START rc020 gap=0.1 Thu Nov 26 16:21:35 MST 2026
+BATCH 1 done: last=out/rc020/state_0015.jld2 mean|ΔJ|=1.528e-04 Thu Nov 26 16:34:04 MST 2026
+CONVERGED at out/rc020/state_0015.jld2
+STAGE sparse scan (every 5th state over the last 40) to 15
+last cold-reproducible state: 15
+FINAL Di: state  15  warm-run Di=1.0237  cold Di=1.0237  Δp=(5.313, 5.438)
+rc020 DONE Thu Nov 26 19:11:11 MST 2026

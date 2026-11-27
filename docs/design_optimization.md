@@ -801,3 +801,39 @@ Mid-lead D is mesh-stable to about 0.01 (contact drops again fall about 20%). St
 at every current up to 200; the mid-lead D rises monotonically and flattens near 1.87. At I/ν = 60 this shape gives
 1.226, below gsp1 (1.307), so the best shape does depend on the design current. Steady existence says nothing about
 stability: above some current the real flow may be unsteady, which this solver cannot detect.
+
+### Maximum D against current (`re_curve.sh`, `re_curve2.sh`, `re_curve_figure.jl`, 2026-11-26)
+
+The design was re-optimized for mid-lead D at each current, same fabricable setup (clearance 0.1, 160×80,
+stop rule mean |ΔJ| < 2e-4). Two routes: from gsp1 (I/ν = 60) upward to 80, 100 and downward to 50, 40, 30, 20, 10,
+each run starting from its neighbor (tags rc…); and from g120 downward to 100, 80 (tags rd…). All results are
+cold-reproducible.
+
+| I/ν | run | Δp forward | Δp reverse | D contacts | D mid-lead |
+|---|---|---|---|---|---|
+| 10 | rc010 | 2.594 | 2.606 | 1.005 | 1.014 |
+| 20 | rc020 | 5.313 | 5.438 | 1.024 | 1.070 |
+| 30 | rc030 | 8.220 | 8.632 | 1.050 | 1.141 |
+| 40 | rc040 | 11.312 | 12.189 | 1.078 | 1.206 |
+| 50 | rc050 | 14.628 | 16.144 | 1.104 | 1.260 |
+| 60 | gsp1 | 18.12 | 20.45 | 1.128 | 1.307 |
+| 80 | rc080 (from below) | 25.692 | 30.184 | 1.175 | 1.385 |
+| 80 | rd080 (from above) | 25.964 | 30.762 | 1.185 | 1.437 |
+| 100 | rc100 (from below) | 34.051 | 41.394 | 1.216 | 1.443 |
+| 100 | rd100 (from above) | 34.302 | 42.279 | 1.233 | 1.548 |
+| 120 | g120 | 43.22 | 55.30 | 1.279 | 1.669 |
+
+Figure: `results/re_curve/re_curve.png` (best run at each current, with the shapes).
+
+- Maximum mid-lead D rises smoothly and nearly linearly with current, from 1.01 at I/ν = 10 to 1.67 at 120.
+  Rectification is an inertial effect: it vanishes as the flow becomes linear.
+- The shape evolves gradually within a family: the obstacle grows (R0 about 0.04 at 10 to 0.16 at 120) and moves
+  from the chamber center toward the inlet side; the upper wall lowers on the inlet side so the obstacle nearly
+  seals the top passage.
+- There are two families. The low-current family (gsp1 and below) has a lower wall that slopes down gradually from
+  the inlet; the high-current family (g120, rd100, rd080) has a lower wall that drops at once at the inlet. The
+  route from below stays in the first family and is worse at 80 and 100 (1.385, 1.443 against 1.437, 1.548), so
+  the gradient optimizer does not cross between them by itself.
+- Caveats: the runs at 10, 20, 30 met the stop rule after one batch while still creeping up by about 2e-4 per
+  iteration, so those values are slight underestimates; each point is the best of at most two routes, not a
+  proven optimum.
