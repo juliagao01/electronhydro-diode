@@ -837,3 +837,15 @@ Figure: `results/re_curve/re_curve.png` (best run at each current, with the shap
 - Caveats: the runs at 10, 20, 30 met the stop rule after one batch while still creeping up by about 2e-4 per
   iteration, so those values are slight underestimates; each point is the best of at most two routes, not a
   proven optimum.
+
+Follow-up (`re_curve3.sh`): the high-current family continued downward from rd080. All cold-reproducible.
+
+| I/ν | run | Δp forward | Δp reverse | D contacts | D mid-lead | low-current family |
+|---|---|---|---|---|---|---|
+| 60 | rd060 | 18.325 | 20.674 | 1.128 | 1.313 | 1.307 (gsp1) |
+| 50 | rd050 | 14.727 | 16.186 | 1.099 | 1.250 | 1.260 (rc050) |
+| 40 | rd040 | 11.358 | 12.171 | 1.072 | 1.189 | 1.206 (rc040) |
+
+The two families cross near I/ν = 60, where they tie within the mesh uncertainty (about 0.005). Below 60 the
+gradual lower wall is better, above 60 the abrupt one, and the gap widens with current (0.05 at 80, 0.10 at 100).
+The curve of maximum D in the figure is unchanged.

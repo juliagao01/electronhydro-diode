@@ -17,3 +17,7 @@ DONE Thu Nov 26 20:12:25 MST 2026
 rd100: FINAL Di: state  45  warm-run Di=1.2326  cold Di=1.2326  Δp=(34.302, 42.279) Dprobe=1.54777 Thu Nov 26 21:37:03 MST 2026
 rd080: FINAL Di: state  45  warm-run Di=1.1848  cold Di=1.1848  Δp=(25.964, 30.762) Dprobe=1.43686 Thu Nov 26 22:42:43 MST 2026
 DONE2 Thu Nov 26 22:42:43 MST 2026
+rd060: FINAL Di: state  30  warm-run Di=1.1282  cold Di=1.1282  Δp=(18.325, 20.674) Dprobe=1.31282 Thu Nov 26 23:23:37 MST 2026
+rd050: FINAL Di: state  30  warm-run Di=1.0991  cold Di=1.0991  Δp=(14.727, 16.186) Dprobe=1.25034 Fri Nov 27 00:04:18 MST 2026
+rd040: FINAL Di: state  30  warm-run Di=1.0716  cold Di=1.0716  Δp=(11.358, 12.171) Dprobe=1.18925 Fri Nov 27 00:43:20 MST 2026
+DONE3 Fri Nov 27 00:43:20 MST 2026
