@@ -1,0 +1,7 @@
+START Sat Nov 28 04:22:39 MST 2026
+ld60m10 outlet=-0.1: FINAL Di: state  30  warm-run Di=1.1184  cold Di=1.1184  Δp=(17.981, 20.110) Dprobe=1.28892 Sat Nov 28 05:11:33 MST 2026
+ld60m20 outlet=-0.2: FINAL Di: state  30  warm-run Di=1.1064  cold Di=1.1064  Δp=(17.871, 19.773) Dprobe=1.26367 Sat Nov 28 06:05:36 MST 2026
+ld60m30 outlet=-0.3: FINAL Di: state  75  warm-run Di=1.1115  cold Di=1.1115  Δp=(17.766, 19.747) Dprobe=1.28243 Sat Nov 28 13:05:17 MST 2026
+ld60m40 outlet=-0.4: FINAL Di:   Sat Nov 28 13:28:16 MST 2026
+ld60m40 has no cold-reproducible state; leg stopped
+DONE Sat Nov 28 13:28:16 MST 2026

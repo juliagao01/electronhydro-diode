@@ -849,3 +849,49 @@ Follow-up (`re_curve3.sh`): the high-current family continued downward from rd08
 The two families cross near I/ν = 60, where they tie within the mesh uncertainty (about 0.005). Below 60 the
 gradual lower wall is better, above 60 the abrupt one, and the gap widens with current (0.05 at 80, 0.10 at 100).
 The curve of maximum D in the figure is unchanged.
+
+## Shifted inlet and outlet leads (`leadshift=`, `leadfix=`, `ductbound=`, `leadshift_chain.sh`, 2026-11-27/28)
+
+Mentor's suggestion: let the inlet and outlet sit at different heights. The shape vector can carry two extra
+trailing parameters, the vertical offsets of the two lead centerlines (`ElectronHydro.LEADSHIFT`); vectors without
+them mean zero offsets, so earlier states load unchanged. The mid-lead probes follow the leads. Adjoint against
+finite differences (`check_grad_lead.jl`): 2e-4 relative error on the two offsets, 1e-5 or better on the rest.
+
+**Grid artifact.** Continuous optimization of the offsets failed: a lead lying between grid lines has a slightly
+different effective width in the Brinkman discretization, and D oscillates by about 1% with a period of exactly
+one cell (scan at 80×40, default shape, I/ν = 30: contact D between 1.000 and 1.013). The gradient is correct but
+follows this artifact. So the offsets are held at whole-cell values (`leadfix=yin,yout`) and the other 47
+parameters are re-optimized at each value, starting from the neighboring offset. Because the chamber is free only
+the relative offset matters; the inlet stays at 0.
+
+**Results**, I/ν = 60, from gsp1 (mid-lead D 1.307), forward budget 23.56, all cold-reproducible at 160×80:
+
+| outlet offset | run | Δp forward | Δp reverse | D contacts | D mid-lead |
+|---|---|---|---|---|---|
+| +0.1 | lo60p10 | 18.343 | 20.854 | 1.137 | 1.317 |
+| +0.2 | lo60p20 | 18.542 | 21.123 | 1.139 | 1.313 |
+| +0.3 | lo60p30 | 18.621 | 21.226 | 1.140 | 1.311 |
+| +0.4 | lo60p40 | 18.404 | 21.016 | 1.142 | 1.321 |
+| +0.5 | lo60p50 | 18.280 | 20.922 | 1.145 | 1.332 |
+| −0.1 | lo60m10 | 18.117 | 20.317 | 1.121 | 1.293 |
+| −0.2 | lo60m20 | 21.263 | 26.676 | 1.255 | 1.466 |
+| −0.3 | lo60m30 | 23.740 | 30.897 | 1.302 | 1.481 |
+| −0.1, no throat | ld60m10 | 17.981 | 20.110 | 1.118 | 1.289 |
+| −0.2, no throat | ld60m20 | 17.871 | 19.773 | 1.106 | 1.264 |
+| −0.3, no throat | ld60m30 | 17.766 | 19.747 | 1.111 | 1.282 |
+
+At −0.4 the starting shape (the −0.3 result with the outlet moved) has no steady forward solution, in both versions.
+
+- In lo60m20 and lo60m30 the lower wall rises into the mouth of the outlet lead and narrows it to about half the
+  lead width. The wall bounds (lower wall below −0.2) were written for centered leads and do not prevent this once
+  the outlet is lowered. In reverse the throat sends a jet at the obstacle, which splits it (72% below, 28% above)
+  and drives two large recirculation zones.
+- With `ductbound=1` (wall control points kept outside the straight duct joining the leads, so no throat narrower
+  than the lead) the downward shifts give 1.26 to 1.29, below the centered design. Upward shifts give at most 1.33.
+  So the offset alone is worth about 0.02; the gain to 1.47 comes from the asymmetric throat.
+- Mesh check of mid-lead D (160, 200, 240 cells across): lo60m20 1.466, 1.478, 1.476; lo60m30 1.481, no steady
+  solution, 1.511. lo60m20 is the robust one.
+- The adjoint refinement diverged for these geometries; `adjoint_sensitivity` now falls back to `lu(K)'`, under
+  the same 1e-9 residual check.
+
+Figure: `results/leadshift/offset_curve.png`; design figure `results/leadshift/lo60m20_obstacle_figure.png`.
