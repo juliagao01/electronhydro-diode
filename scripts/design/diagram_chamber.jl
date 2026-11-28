@@ -8,11 +8,12 @@ p0 = default_shape(s)
 
 function ctrl_pts(s, p, k)
     o = wall_offset(s, k); sgn = k == 1 ? 1.0 : -1.0
-    Q = [(s.xa, sgn * s.W / 2)]
+    ya, yb = ElectronHydro.lead_offsets(s, p)
+    Q = [(s.xa, ya + sgn * s.W / 2)]
     for i in 1:s.ncp
         push!(Q, (p[o+2i-1], p[o+2i]))
     end
-    push!(Q, (s.xb, sgn * s.W / 2))
+    push!(Q, (s.xb, yb + sgn * s.W / 2))
     Q
 end
 function obstacle_curve(s, p)

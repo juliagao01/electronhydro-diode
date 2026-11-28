@@ -1,0 +1,10 @@
+START lo60p20 gap=0.1 Fri Nov 27 14:13:16 MST 2026
+BATCH 1 done: last=out/lo60p20/state_0015.jld2 mean|ΔJ|=4.567e-03 Fri Nov 27 14:28:07 MST 2026
+BATCH 2 done: last=out/lo60p20/state_0030.jld2 mean|ΔJ|=8.508e-04 Fri Nov 27 14:41:59 MST 2026
+BATCH 3 done: last=out/lo60p20/state_0045.jld2 mean|ΔJ|=2.571e-04 Fri Nov 27 14:55:07 MST 2026
+BATCH 4 done: last=out/lo60p20/state_0060.jld2 mean|ΔJ|=4.769e-05 Fri Nov 27 15:09:13 MST 2026
+CONVERGED at out/lo60p20/state_0060.jld2
+STAGE sparse scan (every 5th state over the last 40) to 60
+last cold-reproducible state: 60
+FINAL Di: state  60  warm-run Di=1.1392  cold Di=1.1392  Δp=(18.542, 21.123)
+lo60p20 DONE Fri Nov 27 15:28:10 MST 2026

@@ -34,7 +34,23 @@ Base.@kwdef struct ChamberSpec <: AbstractDesignSpec
 end
 
 Htot(s::ChamberSpec) = s.Hbox
-nshape(s::ChamberSpec) = 3 + 2s.nharm + 4s.ncp
+"""If true the shape vector carries two extra trailing parameters: the vertical offsets of the inlet (left)
+and outlet (right) lead centerlines (set by optimize.jl `leadshift=1`). Shape vectors without them are
+still accepted everywhere and mean zero offsets, so every earlier state loads unchanged."""
+const LEADSHIFT = Ref(false)
+const LEADSHIFT_MAX = Ref(0.5)                                   # bound on |offset|
+"""If set to (inlet, outlet), the lead offsets are held at these values (bounds lo = hi). Use whole
+multiples of the cell height: a lead lying between grid lines has a slightly different effective width
+in the Brinkman discretization, which changes D by about 1% with a period of one cell (2026-11-27), so
+continuous optimization of the offsets chases a mesh artifact."""
+const LEADFIX = Ref{Union{Nothing,Tuple{Float64,Float64}}}(nothing)
+"""With LEADFIX: keep the wall control points outside the straight duct joining the two leads (optimize.jl `ductbound=1`)."""
+const DUCTBOUND = Ref(false)
+nbase(s::ChamberSpec) = 3 + 2s.nharm + 4s.ncp
+nshape(s::ChamberSpec) = nbase(s) + (LEADSHIFT[] ? 2 : 0)
+"""(inlet, outlet) lead centerline offsets carried by `p` (zeros if `p` has no lead parameters)."""
+lead_offsets(s::ChamberSpec, p) = length(p) == nbase(s) + 2 ? (p[end-1], p[end]) : (zero(eltype(p)), zero(eltype(p)))
+lead_offsets(s::AbstractDesignSpec, p) = (zero(eltype(p)), zero(eltype(p)))
 wall_offset(s::ChamberSpec, k) = 3 + 2s.nharm + (k - 1) * 2s.ncp     # k=1 upper, k=2 lower
 # layout: 1 x0, 2 y0, 3 R0, aₙ, bₙ, then upper wall (x₁,y₁,…,x_ncp,y_ncp), then lower wall.
 
@@ -84,6 +100,13 @@ function shape_bounds(s::ChamberSpec)
         hi[3+n] = hi[3+s.nharm+n] = 0.12 / n
         lo[3+n] = lo[3+s.nharm+n] = -0.12 / n
     end
+    if LEADSHIFT[]
+        lo[end-1], hi[end-1] = -LEADSHIFT_MAX[], LEADSHIFT_MAX[]
+        lo[end], hi[end] = -LEADSHIFT_MAX[], LEADSHIFT_MAX[]
+        if LEADFIX[] !== nothing
+            lo[end-1] = hi[end-1] = LEADFIX[][1]; lo[end] = hi[end] = LEADFIX[][2]
+        end
+    end
     for k in 1:2
         o = wall_offset(s, k)
         for i in 1:s.ncp
@@ -93,6 +116,18 @@ function shape_bounds(s::ChamberSpec)
             else
                 lo[o+2i], hi[o+2i] = -s.Hbox / 2 + 2hy, -s.W / 2 - 0.05
             end
+        end
+    end
+    if DUCTBOUND[] && LEADFIX[] !== nothing
+        # With shifted leads the fixed bounds above would let a wall cut into the straight duct joining the two
+        # leads and form a throat narrower than the lead. Keep wall control point i outside that duct: its y-bound
+        # is taken on the line between the lead lips, at the point's nominal x (evenly spaced along the chamber).
+        ya, yb = LEADFIX[]
+        for i in 1:s.ncp
+            yc = ya + (yb - ya) * (i - 0.5) / s.ncp
+            o1 = wall_offset(s, 1); o2 = wall_offset(s, 2)
+            lo[o1+2i] = max(lo[o1+2i], yc + s.W / 2 + 0.05)
+            hi[o2+2i] = min(hi[o2+2i], yc - s.W / 2 - 0.05)
         end
     end
     lo, hi
@@ -181,23 +216,24 @@ end
 """The closed fluid polygon of the chamber + leads, as a vector of 2-tuples (counter-clockwise)."""
 function fluid_polygon(s::ChamberSpec, p::AbstractVector{T}) where {T}
     w2 = s.W / 2
+    ya, yb = lead_offsets(s, p)
     ctrl(k) = begin
         o = wall_offset(s, k)
         sgn = k == 1 ? 1.0 : -1.0
-        Q = NTuple{2,T}[(T(s.xa), T(sgn * w2))]
+        Q = NTuple{2,T}[(T(s.xa), ya + T(sgn * w2))]
         for i in 1:s.ncp
             push!(Q, (p[o+2i-1], p[o+2i]))
         end
-        push!(Q, (T(s.xb), T(sgn * w2)))
+        push!(Q, (T(s.xb), yb + T(sgn * w2)))
         Q
     end
     upper = bspline_sample(ctrl(1), s.nsamp)        # inlet lip → outlet lip, over the top
     lower = bspline_sample(ctrl(2), s.nsamp)        # inlet lip → outlet lip, under the bottom
     poly = NTuple{2,T}[]
     append!(poly, reverse(upper))                     # outlet upper lip → ... → inlet upper lip (CCW)
-    push!(poly, (T(0.0), T(w2))); push!(poly, (T(0.0), T(-w2)))   # inlet lead
+    push!(poly, (T(0.0), ya + T(w2))); push!(poly, (T(0.0), ya - T(w2)))   # inlet lead
     append!(poly, lower)                              # inlet lower lip → ... → outlet lower lip
-    push!(poly, (T(s.L), T(-w2))); push!(poly, (T(s.L), T(w2)))  # outlet lead
+    push!(poly, (T(s.L), yb - T(w2))); push!(poly, (T(s.L), yb + T(w2)))  # outlet lead
     poly
 end
 
@@ -266,11 +302,12 @@ function geom_density(s::ChamberSpec, p::AbstractVector{T}, xc, yc) where {T}
     polyv = [(ForwardDiff.value(q[1]), ForwardDiff.value(q[2])) for q in poly]
     x0, y0 = p[1], p[2]
     w2 = s.W / 2
+    ya, yb = ForwardDiff.value.(lead_offsets(s, p))
     χ = Vector{T}(undef, length(xc))
     @inbounds for c in eachindex(xc)
         x, y = xc[c], yc[c]
         # fixed lead bands: solid outside the opening, outside the chamber x-range (with a little slack)
-        if (x < s.xa - 0.25 || x > s.xb + 0.25) && abs(y) > w2 + 4ε
+        if (x < s.xa - 0.25 && abs(y - ya) > w2 + 4ε) || (x > s.xb + 0.25 && abs(y - yb) > w2 + 4ε)
             χ[c] = one(T); continue
         end
         d = signed_distance(poly, polyv, x, y)

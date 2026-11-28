@@ -1,0 +1,18 @@
+START Fri Nov 27 12:28:10 MST 2026
+lo60p10 outlet=0.1: FINAL Di: state  45  warm-run Di=1.1369  cold Di=1.1369  Δp=(18.343, 20.854) Dprobe=1.3173 Fri Nov 27 14:13:16 MST 2026
+lo60p20 outlet=0.2: FINAL Di: state  60  warm-run Di=1.1392  cold Di=1.1392  Δp=(18.542, 21.123) Dprobe=1.31291 Fri Nov 27 15:28:10 MST 2026
+lo60p30 outlet=0.3: FINAL Di: state  60  warm-run Di=1.1399  cold Di=1.1399  Δp=(18.621, 21.226) Dprobe=1.31076 Fri Nov 27 16:46:23 MST 2026
+lo60p40 outlet=0.4: FINAL Di: state  90  warm-run Di=1.1419  cold Di=1.1419  Δp=(18.404, 21.016) Dprobe=1.32118 Fri Nov 27 18:47:02 MST 2026
+lo60p50 outlet=0.5: FINAL Di: state  45  warm-run Di=1.1445  cold Di=1.1445  Δp=(18.280, 20.922) Dprobe=1.33153 Fri Nov 27 20:06:59 MST 2026
+START Fri Nov 27 20:15:06 MST 2026
+lo60p10 outlet=0.1: FINAL Di: state  45  warm-run Di=1.1369  cold Di=1.1369  Δp=(18.343, 20.854) Dprobe=1.3173 Fri Nov 27 20:15:06 MST 2026
+lo60p20 outlet=0.2: FINAL Di: state  60  warm-run Di=1.1392  cold Di=1.1392  Δp=(18.542, 21.123) Dprobe=1.31291 Fri Nov 27 20:15:06 MST 2026
+lo60p30 outlet=0.3: FINAL Di: state  60  warm-run Di=1.1399  cold Di=1.1399  Δp=(18.621, 21.226) Dprobe=1.31076 Fri Nov 27 20:15:06 MST 2026
+lo60p40 outlet=0.4: FINAL Di: state  90  warm-run Di=1.1419  cold Di=1.1419  Δp=(18.404, 21.016) Dprobe=1.32118 Fri Nov 27 20:15:06 MST 2026
+lo60p50 outlet=0.5: FINAL Di: state  45  warm-run Di=1.1445  cold Di=1.1445  Δp=(18.280, 20.922) Dprobe=1.33153 Fri Nov 27 20:15:06 MST 2026
+lo60m10 outlet=-0.1: FINAL Di: state  30  warm-run Di=1.1214  cold Di=1.1214  Δp=(18.117, 20.317) Dprobe=1.29265 Fri Nov 27 21:04:59 MST 2026
+lo60m20 outlet=-0.2: FINAL Di: state  75  warm-run Di=1.2546  cold Di=1.2546  Δp=(21.263, 26.676) Dprobe=1.46561 Fri Nov 27 22:53:28 MST 2026
+lo60m30 outlet=-0.3: FINAL Di: state  75  warm-run Di=1.3015  cold Di=1.3015  Δp=(23.740, 30.897) Dprobe=1.48072 Sat Nov 28 03:20:59 MST 2026
+lo60m40 outlet=-0.4: FINAL Di:   Sat Nov 28 03:40:38 MST 2026
+lo60m40 has no cold-reproducible state; leg stopped
+DONE Sat Nov 28 03:40:38 MST 2026

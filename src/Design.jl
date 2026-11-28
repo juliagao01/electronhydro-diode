@@ -373,6 +373,19 @@ function adjoint_sensitivity(c::DesignCache, χ, r; e=nothing)
         ψ += Ft \ res
         res = e - Kt * ψ
     end
+    if !(norm(res) < 1e-9)
+        # refinement stagnated (seen once, 2026-11-27, residual 5e-8): factorize K itself, which pivots
+        # differently, and solve the transposed system with that factorization
+        println("  [adjoint] refinement stagnated at $(norm(res)); retrying with lu(K)'")
+        Fk = lu(sparse(K))
+        ψ = Fk' \ e
+        res = e - Kt * ψ
+        for it in 1:40
+            norm(res) < 1e-11 && break
+            ψ += Fk' \ res
+            res = e - Kt * ψ
+        end
+    end
     norm(res) < 1e-9 || error("adjoint solve did not refine: ‖Kᵀψ−e‖ = $(norm(res))")
     ψh = FEFunction(r.X, ψ)
     ψu = ψh[1]
@@ -387,11 +400,14 @@ Linear observable for a four-terminal pressure drop: eᵀx = ⟨p⟩(source-side
 each ⟨p⟩ an area average over the lead cross-section (|y| < W/2) in the two cell columns around a
 distance `d` from the contact. The strips are fixed cells in the leads, so e does not depend on the design.
 """
-function probe_vector(c::DesignCache, r, d)
+function probe_vector(c::DesignCache, r, d; yl=(0.0, 0.0))
+    # yl: (left, right) lead centerline offsets. The strips follow the leads cell by cell and are not
+    # differentiated: pressure is uniform across a straight lead, so the average does not depend on which
+    # lead cells are sampled.
     s = c.s
     hx, _ = hcell(s)
     xs, xd = r.params.source == "left" ? (d, s.L - d) : (s.L - d, d)
-    strip(x) = (abs.(c.xc .- x) .< hx * (1 + 1e-9)) .& (abs.(c.yc) .< s.W / 2)
+    strip(x) = (abs.(c.xc .- x) .< hx * (1 + 1e-9)) .& (abs.(c.yc .- (x < s.L / 2 ? yl[1] : yl[2])) .< s.W / 2)
     ms, md = strip(xs), strip(xd)
     w = ms .* (1 / sum(c.area[ms])) .- md .* (1 / sum(c.area[md]))
     wf = CellField(w, c.Ω)
@@ -440,8 +456,9 @@ function evaluate_design(c::DesignCache, p, ρ; β=0.0, βv=0.0, warm=Any[nothin
     # forward-resistance budget: quadratic hinge on log(Δp_fwd / dp_budget) (0 when Δp_fwd ≤ budget)
     hR = max(0.0, log(Δpf) - log(dp_budget))
     Pgap = gap > 0 ? gap_penalty(s, p, gap) : 0.0
-    ef = probe > 0 ? probe_vector(c, rf, probe) : nothing
-    er = probe > 0 ? probe_vector(c, rr, probe) : nothing
+    yl = Float64.(lead_offsets(s, p))
+    ef = probe > 0 ? probe_vector(c, rf, probe; yl) : nothing
+    er = probe > 0 ? probe_vector(c, rr, probe; yl) : nothing
     Δpfp = probe > 0 ? dot(ef, get_free_dof_values(rf.xh)) : Δpf     # objective drops
     Δprp = probe > 0 ? dot(er, get_free_dof_values(rr.xh)) : Δpr
     (Δpfp > 0 && Δprp > 0) || error("non-positive probe pressure drop: fwd=$Δpfp rev=$Δprp")

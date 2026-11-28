@@ -13,7 +13,8 @@ rf = ElectronHydro.solve_density(c, χ, "left", "right", nothing)
 rr = ElectronHydro.solve_density(c, χ, "right", "left", nothing)
 # four-terminal D: mean pressure over the lead cross-sections at mid-lead (x = 0.5 and L - 0.5)
 using Statistics; using Gridap: Point
-section_mean(ph, x) = mean(ph(Point(x, y)) for y in range(-0.4s.W, 0.4s.W; length=17))
+yl = Float64.(ElectronHydro.lead_offsets(s, p))      # lead centerline offsets (zeros for states without them)
+section_mean(ph, x) = (y0 = x < s.L / 2 ? yl[1] : yl[2]; mean(ph(Point(x, y0 + y)) for y in range(-0.4s.W, 0.4s.W; length=17)))
 xl, xr = 0.5, s.L - 0.5
 Dprobe = (section_mean(rr.ph, xr) - section_mean(rr.ph, xl)) / (section_mean(rf.ph, xl) - section_mean(rf.ph, xr))
 ex, ey = VectorValue(1.0, 0.0), VectorValue(0.0, 1.0)

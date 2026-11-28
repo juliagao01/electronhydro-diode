@@ -1,0 +1,9 @@
+  [solve_density] warm start failed (left→right); retrying cold
+  [solve_density] cold start failed (left→right); continuation in I
+out/lo60m30/state_0075.jld2  200  failed: Newton solver did not converge after 60 iterations. Final residual norm: 0.14999999999999797
+out/lo60m30/state_0075.jld2  240x120  Δp_fwd=18.768 Δp_rev=25.177 D=1.3415  mid-lead: fwd=11.435 rev=17.278 D=1.5110  236s
+Precompiling ElectronHydro...
+  22550.9 ms  ✓ ElectronHydro
+  1 dependency successfully precompiled in 26 seconds. 445 already precompiled.
+out/lo60m20/state_0075.jld2  200x100  Δp_fwd=18.588 Δp_rev=23.624 D=1.2709  mid-lead: fwd=9.827 rev=14.520 D=1.4776  180s
+out/lo60m20/state_0075.jld2  240x120  Δp_fwd=16.814 Δp_rev=21.560 D=1.2823  mid-lead: fwd=9.250 rev=13.651 D=1.4757  171s
