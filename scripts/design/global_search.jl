@@ -13,11 +13,23 @@ ElectronHydro.OVERHANG[] = 0.0
 s = ChamberSpec(n=(80, 40), nharm=2, ncp=10, Re=Re, Da=1.0); c = DesignCache(s)
 lo, hi = shape_bounds(s)
 glo = vcat(lo[1:7], fill(0.2, 5), fill(-0.95, 5)); ghi = vcat(hi[1:7], fill(0.95, 5), fill(-0.2, 5))
+# OFFSET=1 (env): gene 18 is the outlet lead offset (inlet at 0; only the relative offset matters), snapped to
+# whole coarse cells (0.05, also whole fine cells), with the walls kept outside the duct joining the leads.
+const USEOFF = get(ENV, "OFFSET", "0") == "1"
+USEOFF && (push!(glo, -0.5); push!(ghi, 0.5))
+const NGENE = length(glo)
+offset_of(g) = USEOFF ? 0.05 * round(g[18] / 0.05) : 0.0
 xn = [1.1, 1.55, 2.0, 2.45, 2.9]
 interp(h, x) = (i = clamp(searchsortedlast(xn, x), 1, 4); t = (x - xn[i]) / (xn[i+1] - xn[i]); (1 - t) * h[i] + t * h[i+1])
 "genes → full shape vector (projected, obstacle shrunk to meet the clearance); nothing if infeasible"
 function shape(g)
+    lo, hi = Main.lo, Main.hi
+    if USEOFF
+        ElectronHydro.LEADSHIFT[] = true; ElectronHydro.LEADFIX[] = (0.0, offset_of(g)); ElectronHydro.DUCTBOUND[] = true
+        lo, hi = shape_bounds(s)
+    end
     p = zeros(length(lo)); p[1:7] .= g[1:7]
+    USEOFF && (p[end] = offset_of(g))
     for k in 1:2
         o = ElectronHydro.wall_offset(s, k); h = g[7+5(k-1)+1:7+5k]
         for i in 1:s.ncp
@@ -49,7 +61,7 @@ if isfile(ck)
     st = load(ck); G, F, P, gen0, nev = st["G"], st["F"], st["P"], st["gen"], st["nev"]; rng = st["rng"]
     say("resumed at generation $gen0")
 else
-    G = [glo .+ rand(rng, 17) .* (ghi .- glo) for _ in 1:NP]; F = fill(-Inf, NP); P = Vector{Any}(nothing, NP); gen0 = 0; nev = 0
+    G = [glo .+ rand(rng, NGENE) .* (ghi .- glo) for _ in 1:NP]; F = fill(-Inf, NP); P = Vector{Any}(nothing, NP); gen0 = 0; nev = 0
     for i in 1:NP
         F[i], P[i], info = score(G[i]); global nev += 1
         info === nothing || say(@sprintf("gen 0 cand %2d  score=% .4f  D_probe=%.4f  D_contact=%.4f  Δp_fwd=%.2f", i, F[i], info.Dp, info.Di, info.Δpf))
@@ -61,7 +73,7 @@ for gen in gen0+1:NG
     for i in 1:NP                                   # DE/rand/1/bin, F = 0.6, CR = 0.8
         r = randperm(rng, NP); r = r[r .!= i][1:3]
         v = clamp.(G[r[1]] .+ 0.6 .* (G[r[2]] .- G[r[3]]), glo, ghi)
-        jr = rand(rng, 1:17); u = [(rand(rng) < 0.8 || j == jr) ? v[j] : G[i][j] for j in 1:17]
+        jr = rand(rng, 1:NGENE); u = [(rand(rng) < 0.8 || j == jr) ? v[j] : G[i][j] for j in 1:NGENE]
         f, p, info = score(u); global nev += 1
         if f > F[i]
             G[i] = u; F[i] = f; P[i] = p
@@ -75,7 +87,7 @@ ord = sortperm(F; rev=true)
 say("FINAL ranking (score, obstacle x0 y0 R0):")
 for (k, i) in enumerate(ord[1:min(10, NP)])
     isfinite(F[i]) || break
-    say(@sprintf("  #%d  score=%.4f  D≈%.4f  x0=%.2f y0=%.2f R0=%.2f", k, F[i], exp(F[i]), P[i][1], P[i][2], P[i][3]))
-    jldsave(@sprintf("%s/top%02d.jld2", outdir, k); p=P[i], ρ=zeros(prod((160, 80))), J=-F[i], spec=ElectronHydro.with(s; n=(160, 80)), genes=G[i])
+    say(@sprintf("  #%d  score=%.4f  D≈%.4f  x0=%.2f y0=%.2f R0=%.2f  offset=%.2f", k, F[i], exp(F[i]), P[i][1], P[i][2], P[i][3], offset_of(G[i])))
+    jldsave(@sprintf("%s/top%02d.jld2", outdir, k); p=P[i], ρ=zeros(prod((160, 80))), J=-F[i], spec=ElectronHydro.with(s; n=(160, 80)), genes=G[i], offset=offset_of(G[i]))
 end
 say("SEARCH DONE")
