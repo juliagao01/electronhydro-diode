@@ -1,0 +1,12 @@
+design: out/gsp1/state_0090.jld2   I/ν = 60.0
+as optimized               Δp_fwd=18.123 Δp_rev=20.451 D=1.1284  mid-lead: fwd=7.357 rev=9.620 D=1.3075  clearance=0.113
+walls smoothed x1          Δp_fwd=17.923 Δp_rev=19.486 D=1.0872  mid-lead: fwd=7.120 rev=8.649 D=1.2147  clearance=0.194
+walls smoothed x2          Δp_fwd=17.896 Δp_rev=19.104 D=1.0675  mid-lead: fwd=7.078 rev=8.267 D=1.1680  clearance=0.242
+walls smoothed x4          Δp_fwd=17.890 Δp_rev=18.934 D=1.0584  mid-lead: fwd=7.060 rev=8.097 D=1.1469  clearance=0.270
+walls smoothed x8          Δp_fwd=17.936 Δp_rev=18.780 D=1.0471  mid-lead: fwd=7.097 rev=7.941 D=1.1190  clearance=0.269
+obstacle bumps halved      Δp_fwd=17.824 Δp_rev=19.128 D=1.0731  mid-lead: fwd=7.000 rev=8.288 D=1.1839  clearance=0.207
+obstacle a plain circle    Δp_fwd=17.379 Δp_rev=17.836 D=1.0263  mid-lead: fwd=6.542 rev=7.000 D=1.0700  clearance=0.302
+walls x4, bumps halved     Δp_fwd=17.558 Δp_rev=18.260 D=1.0400  mid-lead: fwd=6.720 rev=7.425 D=1.1050  clearance=0.368
+walls x8, plain circle     Δp_fwd=17.080 Δp_rev=17.259 D=1.0105  mid-lead: fwd=6.240 rev=6.425 D=1.0296  clearance=0.359
+saved out/smooth_test/smooth_test.png
+RESUMED

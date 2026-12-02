@@ -895,3 +895,35 @@ At −0.4 the starting shape (the −0.3 result with the outlet moved) has no st
   the same 1e-9 residual check.
 
 Figure: `results/leadshift/offset_curve.png`; design figure `results/leadshift/lo60m20_obstacle_figure.png`.
+
+## Smoothing test on gsp1 and reduced-parameter runs (`smooth_test.jl`, `smooth_chain.sh`, 2026-12-02)
+
+Question: do the sharp features of the optimized shapes carry D, or are they decoration? Test: smooth gsp1
+(state 90, I/ν = 60, 160×80) in graded steps with no re-optimization and re-solve cold. Walls: 1-2-1 filter
+on the control points with the lead lips as fixed neighbors. Obstacle: Fourier harmonics scaled.
+
+| variant | Δp fwd | Δp rev | D contacts | D mid-lead |
+|---|---|---|---|---|
+| as optimized | 18.123 | 20.451 | 1.128 | 1.307 |
+| walls smoothed ×1 | 17.923 | 19.486 | 1.087 | 1.215 |
+| walls smoothed ×2 | 17.896 | 19.104 | 1.068 | 1.168 |
+| walls smoothed ×4 | 17.890 | 18.934 | 1.058 | 1.147 |
+| walls smoothed ×8 | 17.936 | 18.780 | 1.047 | 1.119 |
+| obstacle harmonics halved | 17.824 | 19.128 | 1.073 | 1.184 |
+| obstacle a plain circle | 17.379 | 17.836 | 1.026 | 1.070 |
+| walls ×4, harmonics halved | 17.558 | 18.260 | 1.040 | 1.105 |
+| walls ×8, plain circle | 17.080 | 17.259 | 1.011 | 1.030 |
+
+Reading: D falls steadily with smoothing, almost entirely through the reverse Δp; the obstacle's tail is the
+single most important feature (circle alone: 77% of D − 1 lost). Caveats: the 1-2-1 filter on 10 control points
+also shrinks the chamber, not only rounds corners, and a design at an optimum loses under any perturbation, so
+this shows the detail matters for this design, not that sharp features are required in general.
+
+Reduced-parameter runs from the default start (same settings as gsp1 otherwise), cold-reproducible:
+
+| run | ncp | nharm | parameters | Δp fwd | Δp rev | D contacts | D mid-lead |
+|---|---|---|---|---|---|---|---|
+| sm4h1 | 4 | 1 | 21 | 17.990 | 19.602 | 1.090 | 1.212 |
+| sm3h1 | 3 | 1 | 17 | 17.901 | 19.158 | 1.070 | 1.179 |
+
+Figures and states: `results/smooth_test/`.
