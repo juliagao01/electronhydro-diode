@@ -927,3 +927,23 @@ Reduced-parameter runs from the default start (same settings as gsp1 otherwise),
 | sm3h1 | 3 | 1 | 17 | 17.901 | 19.158 | 1.070 | 1.179 |
 
 Figures and states: `results/smooth_test/`.
+
+sm6h1 (ncp 6, nharm 1, 29 parameters) lost the steady branch at iteration 58 and stopped: state 52, Δp 17.822/18.988,
+D 1.065 contacts, 1.160 mid-lead. A stalled run, not a converged point of the parameter-count series.
+
+## Lead offset present from the start (`fromscratch_offset.sh`, 2026-12-03)
+
+The offset legs above all started from gsp1 (optimized without offset), so the local search mostly kept that design.
+Here the optimization starts from the default chamber with the outlet already shifted (inlet 0, `ductbound=1`,
+budget 23.56, I/ν = 60, 160×80, cold-reproducible):
+
+| run | outlet offset | state | Δp fwd | Δp rev | D contacts | D mid-lead | warm-started leg for comparison |
+|---|---|---|---|---|---|---|---|
+| fs60p50 | +0.5 | 180 | 19.601 | 23.269 | 1.187 | 1.376 | 1.332 (from gsp1, lo60p50) |
+| fs60m20 | −0.2 | 120 | 18.863 | 21.075 | 1.117 | 1.263 | 1.264 (ld60m20) |
+
+The default start without offset reaches about 1.23 to 1.25, so +0.5 from the start is worth about +0.13, and
+fs60p50 is the best I/ν = 60 design without a throat narrower than the lead (gsp1: 1.307). Shape: S-bend, the
+stream passes under a small obstacle with a tail and turns up into the raised outlet; reverse flow enters as a
+jet along the outlet's lower wall and hits the obstacle's tail (79% below, 21% above). Not yet mesh-checked.
+Figures and states: `results/fromscratch_offset/`.

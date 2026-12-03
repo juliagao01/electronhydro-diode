@@ -1,0 +1,4 @@
+START Wed Dec  2 17:38:21 MST 2026
+fs60p50: FINAL Di: state 180  warm-run Di=1.1871  cold Di=1.1871  Δp=(19.601, 23.269) out/fs60p50/state_0180.jld2  I/ν=60  Δp_fwd=19.601 Δp_rev=23.269 D=1.1871  mid-lead: fwd=9.092 rev=12.508 D=1.3757
+fs60m20: FINAL Di: state 120  warm-run Di=1.1173  cold Di=1.1173  Δp=(18.863, 21.075) out/fs60m20/state_0120.jld2  I/ν=60  Δp_fwd=18.863 Δp_rev=21.075 D=1.1173  mid-lead: fwd=8.211 rev=10.369 D=1.2627
+DONE Thu Dec  3 01:02:06 MST 2026
