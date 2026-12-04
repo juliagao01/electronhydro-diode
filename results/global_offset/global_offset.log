@@ -1,0 +1,6 @@
+START Thu Dec  3 01:03:32 MST 2026
+gso60: GEN 12  best score=-0.1072 (D≈0.8984)  median=-0.1929  feasible=40/40  evals=520  1999s peak RSS bytes: 2259681280 Thu Dec  3 07:14:16 MST 2026
+gsop1 offset=0.20: FINAL Di: state  60  warm-run Di=1.1046  cold Di=1.1046  Δp=(16.787, 18.543) out/gsop1/state_0060.jld2  I/ν=60  Δp_fwd=16.787 Δp_rev=18.543 D=1.1046  mid-lead: fwd=5.956 rev=7.732 D=1.2981
+gsop2 offset=0.50: FINAL Di: state  75  warm-run Di=1.1423  cold Di=1.1423  Δp=(17.639, 20.149) out/gsop2/state_0075.jld2  I/ν=60  Δp_fwd=17.639 Δp_rev=20.149 D=1.1423  mid-lead: fwd=6.936 rev=9.330 D=1.3451
+gsop3 offset=0.35: FINAL Di: state  75  warm-run Di=1.1016  cold Di=1.1016  Δp=(16.822, 18.532) out/gsop3/state_0075.jld2  I/ν=60  Δp_fwd=16.822 Δp_rev=18.532 D=1.1016  mid-lead: fwd=5.988 rev=7.717 D=1.2887
+DONE Thu Dec  3 20:37:19 MST 2026

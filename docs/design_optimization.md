@@ -947,3 +947,21 @@ fs60p50 is the best I/ν = 60 design without a throat narrower than the lead (gs
 stream passes under a small obstacle with a tail and turns up into the raised outlet; reverse flow enters as a
 jet along the outlet's lower wall and hits the obstacle's tail (79% below, 21% above). Not yet mesh-checked.
 Figures and states: `results/fromscratch_offset/`.
+
+## Global search with the outlet offset as a search variable (`global_offset_chain.sh`, 2026-12-03)
+
+`OFFSET=1` adds the outlet offset (−0.5 to +0.5, steps of 0.05) as gene 18 of the global search; population 40,
+12 generations, 520 solves, about 6 h, peak RSS 2.26 GB. The top 3 all have the outlet raised. Each was polished
+with Adam at its own fixed offset (inlet 0, `ductbound=1`, budget 23.56, I/ν = 60, 160×80, cold-reproducible):
+
+| run | outlet offset | state | Δp fwd | Δp rev | D contacts | D mid-lead |
+|---|---|---|---|---|---|---|
+| gsop1 | +0.20 | 60 | 16.787 | 18.543 | 1.105 | 1.298 |
+| gsop2 | +0.50 | 75 | 17.639 | 20.149 | 1.142 | 1.345 |
+| gsop3 | +0.35 | 75 | 16.822 | 18.532 | 1.102 | 1.289 |
+
+None beats fs60p50 (1.376, default start, outlet +0.5). gsop2 is a different shape at the same offset: forward,
+all the current passes below the obstacle (103% below, a weak back-flow above); reverse, the outlet jet hits the
+obstacle and splits 52% above, 48% below. The polish runs stopped on the 2e-4 criterion after 60 to 75 iterations
+with forward Δp well under the budget (fs60p50 ran 180), so they may be under-converged. Not mesh-checked.
+Figures and states: `results/global_offset/`.
