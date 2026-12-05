@@ -1,0 +1,15 @@
+START Fri Dec  4 08:35:36 MST 2026
+RUN cv60p47 start Fri Dec  4 08:35:36 MST 2026
+RUN cv60p47 final out/cv60p47/state_0315.jld2 Fri Dec  4 13:08:29 MST 2026
+out/cv60p47/state_0315.jld2  80x40  Δp_fwd=37.873 Δp_rev=42.704 D=1.1275  mid-lead: fwd=16.518 rev=21.145 D=1.2801  76s
+out/cv60p47/state_0315.jld2  120x60  Δp_fwd=25.068 Δp_rev=29.638 D=1.1823  mid-lead: fwd=11.197 rev=15.489 D=1.3833  295s
+out/cv60p47/state_0315.jld2  160x80  Δp_fwd=20.075 Δp_rev=24.442 D=1.2175  mid-lead: fwd=9.623 rev=13.712 D=1.4249  193s
+out/cv60p47/state_0315.jld2  240x120  Δp_fwd=15.995 Δp_rev=19.900 D=1.2441  mid-lead: fwd=8.466 rev=12.067 D=1.4253  548s
+RUN cv120p47 start Fri Dec  4 13:29:24 MST 2026
+RUN cv120p47 final out/cv120p47/state_0195.jld2 Fri Dec  4 19:06:27 MST 2026
+out/cv120p47/state_0195.jld2  80x40  Δp_fwd=81.245 Δp_rev=95.679 D=1.1777  mid-lead: fwd=36.495 rev=51.991 D=1.4246  86s
+out/cv120p47/state_0195.jld2  120x60  Δp_fwd=53.340 Δp_rev=66.340 D=1.2437  mid-lead: fwd=24.785 rev=40.055 D=1.6161  122s
+out/cv120p47/state_0195.jld2  160x80  Δp_fwd=43.242 Δp_rev=55.376 D=1.2806  mid-lead: fwd=21.462 rev=35.988 D=1.6768  153s
+out/cv120p47/state_0195.jld2  240x120  Δp_fwd=34.631 Δp_rev=45.220 D=1.3058  mid-lead: fwd=18.780 rev=31.630 D=1.6843  634s
+refined out/cv60p47/state_0315.jld2: nharm 2 -> 4, ncp 10 -> 19, parameters 47 -> 87, max wall fit error 5.33e-15
+RUN cv60p87 start Fri Dec  4 19:26:12 MST 2026
