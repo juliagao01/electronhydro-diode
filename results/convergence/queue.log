@@ -26,3 +26,15 @@ out/cv120p87/state_0075.jld2  120x60  Δp_fwd=53.993 Δp_rev=69.223 D=1.2821  mi
 out/cv120p87/state_0075.jld2  160x80  Δp_fwd=43.755 Δp_rev=58.664 D=1.3407  mid-lead: fwd=21.955 rev=39.785 D=1.8121  186s
 out/cv120p87/state_0075.jld2  240x120  Δp_fwd=35.158 Δp_rev=48.378 D=1.3760  mid-lead: fwd=19.311 rev=35.400 D=1.8331  422s
 RUN cv60m240 start Sat Dec  5 11:09:04 MST 2026
+RUN cv60m240 final out/cv60m240/state_0090.jld2 Sat Dec  5 20:10:37 MST 2026
+out/cv60m240/state_0090.jld2  80x40  Δp_fwd=39.550 Δp_rev=44.643 D=1.1288  mid-lead: fwd=18.278 rev=23.095 D=1.2636  73s
+out/cv60m240/state_0090.jld2  120x60  Δp_fwd=26.114 Δp_rev=31.414 D=1.2030  mid-lead: fwd=12.377 rev=17.273 D=1.3955  103s
+out/cv60m240/state_0090.jld2  160x80  Δp_fwd=20.861 Δp_rev=25.853 D=1.2393  mid-lead: fwd=10.535 rev=15.139 D=1.4370  136s
+out/cv60m240/state_0090.jld2  240x120  Δp_fwd=16.649 Δp_rev=21.322 D=1.2806  mid-lead: fwd=9.247 rev=13.510 D=1.4611  225s
+RUN cv120m240 start Sat Dec  5 20:21:26 MST 2026
+RUN cv120m240 final out/cv120m240/state_0090.jld2 Sun Dec  6 09:45:52 MST 2026
+out/cv120m240/state_0090.jld2  80x40  Δp_fwd=82.053 Δp_rev=96.349 D=1.1742  mid-lead: fwd=37.334 rev=52.810 D=1.4145  77s
+out/cv120m240/state_0090.jld2  120x60  Δp_fwd=53.912 Δp_rev=67.163 D=1.2458  mid-lead: fwd=25.401 rev=41.144 D=1.6198  110s
+out/cv120m240/state_0090.jld2  160x80  Δp_fwd=43.653 Δp_rev=55.828 D=1.2789  mid-lead: fwd=21.926 rev=36.886 D=1.6823  146s
+out/cv120m240/state_0090.jld2  240x120  Δp_fwd=34.964 Δp_rev=46.176 D=1.3207  mid-lead: fwd=19.174 rev=33.224 D=1.7328  447s
+RUN lad21 start Sun Dec  6 10:00:56 MST 2026
