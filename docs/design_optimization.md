@@ -965,3 +965,55 @@ all the current passes below the obstacle (103% below, a weak back-flow above); 
 obstacle and splits 52% above, 48% below. The polish runs stopped on the 2e-4 criterion after 60 to 75 iterations
 with forward Δp well under the budget (fs60p50 ran 180), so they may be under-converged. Not mesh-checked.
 Figures and states: `results/global_offset/`.
+
+## Convergence campaign (`convergence_queue.sh`, 2026-12-04 to 2026-12-08)
+
+Twelve runs, one at a time, about 3.7 days on the 8 GB M1 (including about 12 h asleep). Mid-lead D (probes at
+x = 0.5, 3.5), cold-reproducible states, stop: mean |ΔJ| < 2e-4 at step 0.008, then < 5e-5 at step 0.003.
+I/ν = 60 runs have the outlet at +0.5 (`leadfix=0,0.5 ductbound=1`, budget 23.56); I/ν = 120 runs have no offset
+(budget 56.97). Full log: `results/convergence/queue.log`; figure: `results/convergence/convergence.png`.
+
+**Optimizer.** fs60p50 had stopped on the batch cap: continued, 1.376 → 1.425 (cv60p47, state 315). g120 was
+converged: 1.669 → 1.677 (cv120p47, state 195).
+
+**Mesh, one fixed design** (D mid-lead at 80×40 / 120×60 / 160×80 / 240×120; 320×160 does not fit in 8 GB:
+5.65 GB and full swap, killed):
+
+| design | params | 80 | 120 | 160 | 240 | 160 → 240 |
+|---|---|---|---|---|---|---|
+| cv60p47 | 47 | 1.280 | 1.383 | 1.425 | 1.425 | +0.03% |
+| cv60p87 | 87 | 1.287 | 1.382 | 1.421 | 1.412 | −0.7% |
+| lad61 | 61 | 1.325 | 1.425 | 1.467 | 1.474 | +0.5% |
+| cv120p47 | 47 | 1.425 | 1.616 | 1.677 | 1.684 | +0.45% |
+| cv120p87 | 87 | 1.466 | 1.703 | 1.812 | 1.833 | +1.2% |
+| cv120p163 | 163 | 1.480 | 1.761 | 1.885 | 1.928 | +2.2% |
+
+Doublings: 80 → 160 changes D by 11 to 27%, 120 → 240 by 2 to 9.5%. Contact Δp and contact D are not mesh-converged
+(e.g. cv60p47 Δp fwd 20.08 → 16.00, D 1.218 → 1.244 from 160 to 240). Designs with more parameters are more
+mesh-sensitive.
+
+**Mesh, re-optimized on 240×120** (47 parameters, from the 160×80 optimum): I/ν = 60: 1.425 → 1.461 (+2.5%;
+back on 160×80: 1.437). I/ν = 120: 1.684 → 1.733 (+2.9%; back on 160×80: 1.682). The optimizer tunes to its
+mesh at the 2 to 3% level.
+
+**Parameter count** (nested starts through `refine_state.jl`, exact knot insertion ncp → 2ncp − 1; 160×80):
+
+| I/ν | params (nharm, ncp) | Δp fwd | Δp rev | D contacts | D mid-lead | D mid-lead at 240×120 |
+|---|---|---|---|---|---|---|
+| 120 | 47 (2, 10) | 43.242 | 55.376 | 1.281 | 1.677 | 1.684 |
+| 120 | 87 (4, 19) | 43.755 | 58.664 | 1.341 | 1.812 | 1.833 |
+| 120 | 163 (6, 37) | 44.662 | 61.435 | 1.376 | 1.885 | 1.928 |
+| 60 | 21 (1, 4) | 20.238 | 23.683 | 1.170 | 1.304 | 1.307 |
+| 60 | 35 (2, 7) | 20.710 | 25.714 | 1.242 | 1.439 | 1.446 |
+| 60 | 47 (2, 10), separate run | 20.075 | 24.442 | 1.218 | 1.425 | 1.425 |
+| 60 | 61 (3, 13) | 19.507 | 23.932 | 1.227 | 1.467 | 1.474 |
+| 60 | 87 (4, 19) | 19.076 | 22.739 | 1.192 | 1.421 | 1.412 |
+| 60 | 111 (4, 25) | 18.817 | 22.156 | 1.177 | 1.391 | 1.386 |
+| 60 | 163 (6, 37) | 18.842 | 22.081 | 1.172 | 1.388 | 1.383 |
+
+I/ν = 120 is not converged in parameter count: +8.1% then +4.0% per near-doubling. I/ν = 60 plateaus at 1.42 to
+1.47 for 35 to 61 parameters. The I/ν = 60 rows at 87, 111, 163 are not fair tests: the `ductbound` rule is
+indexed by control point and tightens as ncp grows, so the refined start is projected off the previous optimum
+(D right after hand-over 1.346, 1.308, 1.055) and the local search does not recover. A fix is to make the duct
+bound geometric (on the sampled wall) rather than per control point. cv120p163 also started lower (1.649) but
+ended higher.
