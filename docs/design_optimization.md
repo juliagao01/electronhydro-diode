@@ -1017,3 +1017,23 @@ indexed by control point and tightens as ncp grows, so the refined start is proj
 (D right after hand-over 1.346, 1.308, 1.055) and the local search does not recover. A fix is to make the duct
 bound geometric (on the sampled wall) rather than per control point. cv120p163 also started lower (1.649) but
 ended higher.
+
+## Light smoothing of the converged designs (`LIGHT=1 smooth_test.jl`, 2026-12-08)
+
+Same procedure as the gsp1 smoothing test (1-2-1 filter on wall control points with fixed lips, obstacle harmonics
+scaled, no re-optimization, cold solves, 160×80), with a lighter case set. Mid-lead D:
+
+| case | lad61 (I/ν 60, 61 params) | cv60p47 (I/ν 60, 47 params) | cv120p47 (I/ν 120, 47 params) |
+|---|---|---|---|
+| as optimized | 1.467 | 1.425 | 1.677 |
+| walls ×1 | 1.444 | 1.275 | 1.541 |
+| walls ×2 | 1.416 | 1.198 | 1.421 |
+| harmonics ×0.75 | 1.398 | 1.345 | 1.416 |
+| harmonics ×0.5 | 1.309 | 1.248 | 1.229 |
+| walls ×1, harmonics ×0.75 | 1.380 | 1.190 | 1.343 |
+| walls ×1, harmonics ×0.5 | 1.292 | 1.115 | 1.196 |
+| walls ×2, harmonics ×0.75 | 1.353 | 1.130 | no steady solution |
+| walls ×2, harmonics ×0.5 | 1.271 | 1.069 | no steady solution |
+
+lad61 tolerates wall smoothing (two passes cost 3.5%: Δp 19.068/22.797, contacts 1.196); the others do not. In
+all three the obstacle tail carries a large share of D. Raw Δp for every case: `results/smooth_light/*.log`.

@@ -1,0 +1,16 @@
+design: results/convergence/cv120p47_state_0195.jld2   I/ν = 120.0
+as optimized               Δp_fwd=43.242 Δp_rev=55.376 D=1.2806  mid-lead: fwd=21.462 rev=35.988 D=1.6768  clearance=0.096
+walls smoothed x1          Δp_fwd=43.066 Δp_rev=52.632 D=1.2221  mid-lead: fwd=21.344 rev=32.884 D=1.5407  clearance=0.087
+  [solve_density] warm start failed (right→left); retrying cold
+walls smoothed x2          Δp_fwd=43.567 Δp_rev=51.233 D=1.1760  mid-lead: fwd=21.890 rev=31.112 D=1.4213  clearance=0.083
+obstacle bumps x0.75       Δp_fwd=43.814 Δp_rev=52.461 D=1.1974  mid-lead: fwd=21.419 rev=30.325 D=1.4158  clearance=0.139
+obstacle bumps halved      Δp_fwd=43.514 Δp_rev=48.138 D=1.1063  mid-lead: fwd=20.684 rev=25.414 D=1.2287  clearance=0.184
+walls x1, bumps x0.75      Δp_fwd=43.966 Δp_rev=51.018 D=1.1604  mid-lead: fwd=21.543 rev=28.934 D=1.3431  clearance=0.139
+walls x1, bumps halved     Δp_fwd=43.610 Δp_rev=47.503 D=1.0893  mid-lead: fwd=20.741 rev=24.812 D=1.1963  clearance=0.190
+  [solve_density] warm start failed (right→left); retrying cold
+  [solve_density] cold start failed (right→left); continuation in I
+walls x2, bumps x0.75      no steady solution (Newton solver did not converge after 60 iterations. Final re)  clearance=0.137
+  [solve_density] warm start failed (right→left); retrying cold
+  [solve_density] cold start failed (right→left); continuation in I
+walls x2, bumps halved     no steady solution (Newton solver did not converge after 60 iterations. Final re)  clearance=0.192
+saved out/smooth_light/cv120p47/smooth_test.png

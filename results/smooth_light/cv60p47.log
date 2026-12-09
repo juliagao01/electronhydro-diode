@@ -1,0 +1,11 @@
+design: results/convergence/cv60p47_state_0315.jld2   I/ν = 60.0
+as optimized               Δp_fwd=20.075 Δp_rev=24.442 D=1.2175  mid-lead: fwd=9.623 rev=13.712 D=1.4249  clearance=0.096
+walls smoothed x1          Δp_fwd=19.772 Δp_rev=22.584 D=1.1422  mid-lead: fwd=9.243 rev=11.789 D=1.2754  clearance=0.141
+walls smoothed x2          Δp_fwd=19.721 Δp_rev=21.764 D=1.1036  mid-lead: fwd=9.147 rev=10.954 D=1.1975  clearance=0.165
+obstacle bumps x0.75       Δp_fwd=20.061 Δp_rev=23.682 D=1.1805  mid-lead: fwd=9.581 rev=12.883 D=1.3446  clearance=0.132
+obstacle bumps halved      Δp_fwd=19.984 Δp_rev=22.639 D=1.1329  mid-lead: fwd=9.471 rev=11.818 D=1.2478  clearance=0.167
+walls x1, bumps x0.75      Δp_fwd=19.775 Δp_rev=21.779 D=1.1013  mid-lead: fwd=9.211 rev=10.962 D=1.1901  clearance=0.178
+walls x1, bumps halved     Δp_fwd=19.644 Δp_rev=20.909 D=1.0644  mid-lead: fwd=9.050 rev=10.088 D=1.1147  clearance=0.215
+walls x2, bumps x0.75      Δp_fwd=19.642 Δp_rev=21.025 D=1.0704  mid-lead: fwd=9.034 rev=10.205 D=1.1296  clearance=0.202
+walls x2, bumps halved     Δp_fwd=19.463 Δp_rev=20.257 D=1.0408  mid-lead: fwd=8.831 rev=9.436 D=1.0685  clearance=0.240
+saved out/smooth_light/cv60p47/smooth_test.png

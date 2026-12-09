@@ -2,7 +2,7 @@
 # shape in graded steps, with NO re-optimization, and re-solve cold at each step.
 #   walls:    1-2-1 filter on the wall control points (the pinned lead lips act as fixed neighbors), k passes
 #   obstacle: Fourier harmonics scaled by a factor (0 = plain circle of the same R0)
-# Usage: julia scripts/design/smooth_test.jl <state.jld2> <outdir>
+# Usage: [LIGHT=1 lighter set of cases] julia scripts/design/smooth_test.jl <state.jld2> <outdir>
 using ElectronHydro, JLD2, Printf, CairoMakie
 using ElectronHydro: wall_offset, fluid_polygon, obstacle_radius, obstacle_clearance, lead_offsets
 ElectronHydro.OVERHANG[] = 0.0
@@ -25,7 +25,17 @@ function smooth_walls(p, passes)
 end
 scale_harm(p, f) = (q = copy(p); q[4:3+2s.nharm] .*= f; q)
 
-cases = [("as optimized", p0),
+cases = get(ENV, "LIGHT", "0") == "1" ?
+        [("as optimized", p0),                                  # light set: at most 2 passes, harmonics kept at 50% or more
+         ("walls smoothed x1", smooth_walls(p0, 1)),
+         ("walls smoothed x2", smooth_walls(p0, 2)),
+         ("obstacle bumps x0.75", scale_harm(p0, 0.75)),
+         ("obstacle bumps halved", scale_harm(p0, 0.5)),
+         ("walls x1, bumps x0.75", scale_harm(smooth_walls(p0, 1), 0.75)),
+         ("walls x1, bumps halved", scale_harm(smooth_walls(p0, 1), 0.5)),
+         ("walls x2, bumps x0.75", scale_harm(smooth_walls(p0, 2), 0.75)),
+         ("walls x2, bumps halved", scale_harm(smooth_walls(p0, 2), 0.5))] :
+        [("as optimized", p0),
          ("walls smoothed x1", smooth_walls(p0, 1)),
          ("walls smoothed x2", smooth_walls(p0, 2)),
          ("walls smoothed x4", smooth_walls(p0, 4)),

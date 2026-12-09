@@ -1,0 +1,11 @@
+design: results/convergence/lad61_state_0105.jld2   I/ν = 60.0
+as optimized               Δp_fwd=19.507 Δp_rev=23.932 D=1.2268  mid-lead: fwd=8.941 rev=13.117 D=1.4670  clearance=0.100
+walls smoothed x1          Δp_fwd=19.175 Δp_rev=23.209 D=1.2104  mid-lead: fwd=8.586 rev=12.395 D=1.4437  clearance=0.100
+walls smoothed x2          Δp_fwd=19.068 Δp_rev=22.797 D=1.1956  mid-lead: fwd=8.464 rev=11.983 D=1.4158  clearance=0.104
+obstacle bumps x0.75       Δp_fwd=19.406 Δp_rev=23.166 D=1.1938  mid-lead: fwd=8.822 rev=12.337 D=1.3984  clearance=0.152
+obstacle bumps halved      Δp_fwd=19.260 Δp_rev=22.157 D=1.1505  mid-lead: fwd=8.654 rev=11.326 D=1.3088  clearance=0.204
+walls x1, bumps x0.75      Δp_fwd=19.202 Δp_rev=22.699 D=1.1821  mid-lead: fwd=8.601 rev=11.871 D=1.3801  clearance=0.152
+walls x1, bumps halved     Δp_fwd=19.146 Δp_rev=21.845 D=1.1410  mid-lead: fwd=8.525 rev=11.014 D=1.2919  clearance=0.204
+walls x2, bumps x0.75      Δp_fwd=19.151 Δp_rev=22.380 D=1.1686  mid-lead: fwd=8.537 rev=11.553 D=1.3532  clearance=0.155
+walls x2, bumps halved     Δp_fwd=19.120 Δp_rev=21.618 D=1.1307  mid-lead: fwd=8.488 rev=10.787 D=1.2709  clearance=0.207
+saved out/smooth_light/lad61/smooth_test.png
