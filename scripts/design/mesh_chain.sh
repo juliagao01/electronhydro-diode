@@ -1,5 +1,5 @@
 #!/bin/bash
-# Finer-mesh check of the four I/ν = 60 designs; skips (design, mesh) pairs already in the log.
+# Finer-mesh check of the four I/ν = 60 designs; skips (design, mesh) pairs already in the log
 cd /Users/juliagao/cu/ElectronHydro
 for t in probe60/state_0060 gsp1/state_0090 gsp2/state_0060 gsp3/state_0045; do
   for n in 160 200 240; do

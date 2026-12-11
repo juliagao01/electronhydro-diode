@@ -1,4 +1,5 @@
-# Contact-proximity test for the channel (v1) design: same design in a box twice as long (leads 2W instead of 1W).
+# Contact-proximity test for the channel (v1) design: same design in a box twice as long (leads 2W instead of
+# 1W)
 using ElectronHydro, JLD2, Printf
 using ElectronHydro: wall_offset
 st = load(ARGS[1]); s = st["spec"]; p = copy(st["p"]); ρ = st["ρ"]

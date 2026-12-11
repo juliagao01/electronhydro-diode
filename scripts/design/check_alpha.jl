@@ -1,5 +1,4 @@
-# How much of Δp is spurious interface dissipation? Compare an empty channel with
-# true Dirichlet walls against the margin-band density channel for several α_max, q.
+# How much of Δp is spurious interface dissipation
 using ElectronHydro, Printf, Gridap
 using ElectronHydro: hcell
 
@@ -7,7 +6,6 @@ L, W, m = 4.0, 1.0, 0.25
 Re, ν, Da = 50.0, 0.01, 1.0
 I = Re * ν * W; γ = ν / Da
 
-# (a) reference: Dirichlet walls at ±W/2, no density at all
 let
     s = DesignSpec(; L, W, margin=0.0, n=(80, 20), Re, ν, Da)
     model = channel_model(s)
@@ -18,13 +16,11 @@ let
     println(@sprintf("reference Dirichlet channel (160x40, h=0.025): Δp=%.5f", r2.params.delta_p))
 end
 
-# (b) margin-band density channel, with and without the default obstacle
 for (αmax, q) in ((5e3, 0.1), (1e3, 0.1), (300, 0.1), (100, 0.1), (300, 0.01), (100, 0.01), (30, 0.1))
     s = DesignSpec(; L, W, margin=m, n=(160, 60), Re, ν, Da, alpha_max=αmax, q, nharm=4)
     c = DesignCache(s)
     p = default_shape(s; bite=0.0)
     ρ = zeros(length(c.xc))
-    # empty: push obstacle radius to the floor
     pe = copy(p); pe[3] = 0.0
     ee = evaluate_design(c, pe, ρ; need_grad=false)
     eo = evaluate_design(c, p, ρ; need_grad=false)

@@ -1,7 +1,5 @@
-# Direct test of whether the sharp features of an optimized chamber design carry its D: smooth the saved
-# shape in graded steps, with NO re-optimization, and re-solve cold at each step.
-#   walls:    1-2-1 filter on the wall control points (the pinned lead lips act as fixed neighbors), k passes
-#   obstacle: Fourier harmonics scaled by a factor (0 = plain circle of the same R0)
+# Direct test of whether the sharp features of an optimized chamber design carry its D: smooth the saved shape
+# in graded steps, with NO re-optimization, and re-solve cold at each step
 # Usage: [LIGHT=1 lighter set of cases] julia scripts/design/smooth_test.jl <state.jld2> <outdir>
 using ElectronHydro, JLD2, Printf, CairoMakie
 using ElectronHydro: wall_offset, fluid_polygon, obstacle_radius, obstacle_clearance, lead_offsets
@@ -26,7 +24,7 @@ end
 scale_harm(p, f) = (q = copy(p); q[4:3+2s.nharm] .*= f; q)
 
 cases = get(ENV, "LIGHT", "0") == "1" ?
-        [("as optimized", p0),                                  # light set: at most 2 passes, harmonics kept at 50% or more
+        [("as optimized", p0),
          ("walls smoothed x1", smooth_walls(p0, 1)),
          ("walls smoothed x2", smooth_walls(p0, 2)),
          ("obstacle bumps x0.75", scale_harm(p0, 0.75)),
@@ -76,7 +74,7 @@ for (k, (name, p, Dp, Dc)) in enumerate(res)
     θ = range(0, 2π; length=200)
     poly!(a, Point2f[(p[1] + obstacle_radius(s, p, t) * cos(t), p[2] + obstacle_radius(s, p, t) * sin(t)) for t in θ],
           color=:gray55, strokecolor=:black, strokewidth=1)
-    if k > 1   # original outline for comparison
+    if k > 1
         lines!(a, Point2f[(x, y) for (x, y) in fluid_polygon(s, p0)], color=(:firebrick3, 0.6), linewidth=0.8, linestyle=:dash)
     end
 end

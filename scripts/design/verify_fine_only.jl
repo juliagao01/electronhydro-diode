@@ -1,4 +1,4 @@
-# Finer-mesh re-solve of a saved design only (for when the full verify_final OOMs).
+# Finer-mesh re-solve of a saved design only (for when the full verify_final OOMs)
 using ElectronHydro, JLD2, Printf
 st = load(ARGS[1]); s0 = st["spec"]; p = st["p"]; ρ = st["ρ"]
 FF = parse(Float64, get(ENV, "FINE", "1.25"))

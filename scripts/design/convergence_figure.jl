@@ -1,4 +1,4 @@
-# Summary figure of the convergence campaign (numbers from out/conv/queue.log, see docs).
+# Summary figure of the convergence campaign (numbers from out/conv/queue.log, see docs)
 using CairoMakie
 fig = Figure(size=(1300, 520))
 Label(fig[0, 1:2], "Convergence of D = Δp reverse / Δp forward (mid-lead probes)", fontsize=18)

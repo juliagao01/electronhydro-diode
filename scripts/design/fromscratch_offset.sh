@@ -1,7 +1,6 @@
 #!/bin/bash
 # Lead offsets present from the start of the optimization: default starting shape (not an already optimized
-# zero-offset design), outlet offset held at a whole-cell value, no throat narrower than the lead (DUCT=1).
-# Waits for smooth_chain.sh to finish so only one Julia process runs. Log: out/fromscratch.log
+# zero-offset design), outlet offset held at a whole-cell value, no throat narrower than the lead (DUCT=1)
 cd /Users/juliagao/cu/ElectronHydro
 until grep -q "^DONE" out/smooth.log; do sleep 120; done
 echo "START $(date)" >> out/fromscratch.log

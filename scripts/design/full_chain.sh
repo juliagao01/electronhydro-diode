@@ -1,6 +1,6 @@
 #!/bin/bash
 # Sequential pipeline (one Julia at a time): robustness tests, diagram, Tesla benchmark + lead-length test,
-# chamber convergence loop, verification.
+# chamber convergence loop, verification
 cd /Users/juliagao/cu/ElectronHydro
 echo "STAGE robustness"
 julia --heap-size-hint=1200M --project scripts/design/robustness.jl out/chamber1/state_0060.jld2 > out/chamber1/robustness.log 2>&1

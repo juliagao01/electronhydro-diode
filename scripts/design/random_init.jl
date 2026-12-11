@@ -1,5 +1,5 @@
-# Random feasible starting design: every shape parameter uniform within its bounds, projected, obstacle
-# shrunk until the clearance is met, and both directions must have a steady solution.
+# Random feasible starting design: every shape parameter uniform within its bounds, projected, obstacle shrunk
+# until the clearance is met, and both directions must have a steady solution
 # Usage: julia scripts/design/random_init.jl <out.jld2> <seed> [Re=60] [gap=0.1] [overhang=0]
 using ElectronHydro, JLD2, Printf, Random
 seed = parse(Int, ARGS[2]); Re = length(ARGS) > 2 ? parse(Float64, ARGS[3]) : 60.0

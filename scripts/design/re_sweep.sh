@@ -1,7 +1,5 @@
 #!/bin/bash
-# Continuation in current for the fabricable setup (two harmonics, clearance 0.1, no wall overhang):
-# optimize at I/nu = 80, 100, 120 in turn, each warm-started from the previous optimum, so the
-# mentor's question "how does the optimal geometry change as Re rises" gets one geometry per Re.
+# Continuation in current: optimize at I/nu = 80, 100, 120 in turn, each warm-started from the previous optimum
 # Usage: re_sweep.sh <start state.jld2>   (tags re080s, re100s, re120s; log out/re_sweep.log)
 cd /Users/juliagao/cu/ElectronHydro
 start=$1; log=out/re_sweep.log; echo "SWEEP START from $start $(date)" >> $log

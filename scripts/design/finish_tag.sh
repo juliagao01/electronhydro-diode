@@ -1,5 +1,5 @@
 #!/bin/bash
-# Finish stage for a run whose chain was stopped: sparse cold scan, last reproducible state, figures.
+# Finish stage for a run whose chain was stopped: sparse cold scan, last reproducible state, figures
 # Usage: finish_tag.sh <tag> <i0> <i1> <step>
 cd /Users/juliagao/cu/ElectronHydro
 J="julia --heap-size-hint=1200M --project"; tag=$1; log=out/$tag/chain.log

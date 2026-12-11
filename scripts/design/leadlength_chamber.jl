@@ -1,4 +1,5 @@
-# Contact-proximity test for a saved chamber design: same walls/obstacle in a box 2 longer (leads 2 instead of 1).
+# Contact-proximity test for a saved chamber design: same walls/obstacle in a box 2 longer (leads 2 instead of
+# 1)
 using ElectronHydro, JLD2, Printf
 st = load(ARGS[1]); s = st["spec"]; p = copy(st["p"])
 haskey(ENV, "RE") && (s = ElectronHydro.with(s; Re=parse(Float64, ENV["RE"])))

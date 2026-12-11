@@ -1,6 +1,6 @@
 #!/bin/bash
-# Resume out/chamber1 in batches of 15 until mean |ΔJ|/iter over the last 5 < TOL (max MAXBATCH batches),
-# then verify (coarse + Re sweep, then fine mesh on its own).
+# Resume out/chamber1 in batches of 15 until mean |ΔJ|/iter over the last 5 < TOL (max MAXBATCH batches), then
+# verify (coarse + Re sweep, then fine mesh on its own)
 cd /Users/juliagao/cu/ElectronHydro
 TOL=4e-4; MAXBATCH=4; HIST=out/chamber1/history.csv
 for b in $(seq 1 $MAXBATCH); do

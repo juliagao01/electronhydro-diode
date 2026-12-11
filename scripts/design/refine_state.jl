@@ -1,8 +1,5 @@
 # Carry a saved chamber design into a richer parameterization (more wall control points, more obstacle
-# harmonics) so an optimization with more parameters can start from the converged smaller one.
-#   walls:    least-squares fit of the new control points to the old spline (lips fixed). Exact when the new
-#             knot intervals halve the old ones: ncp -> 2*ncp - 1 (4 -> 7 -> 13 -> 25, 10 -> 19 -> 37).
-#   obstacle: extra harmonics start at zero.
+# harmonics) so an optimization with more parameters can start from the converged smaller one
 # Usage: julia scripts/design/refine_state.jl <state.jld2> <nharm> <ncp> <out.jld2>
 using ElectronHydro, JLD2, Printf, LinearAlgebra
 using ElectronHydro: wall_offset, lead_offsets, bspline_sample, nbase

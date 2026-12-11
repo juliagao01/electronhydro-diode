@@ -1,5 +1,5 @@
 # Gradient check with the two lead-offset parameters (inlet and outlet shifted vertically), mid-lead probe
-# objective, chamber geometry on a coarse grid. Offsets chosen off the cell grid on purpose.
+# objective, chamber geometry on a coarse grid
 using ElectronHydro, LinearAlgebra, Printf
 using ElectronHydro: wall_offset
 ElectronHydro.LEADSHIFT[] = true; ElectronHydro.OVERHANG[] = 0.0

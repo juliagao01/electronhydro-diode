@@ -1,5 +1,5 @@
 #!/bin/bash
-# Sequential pipeline after the audit fixes (one Julia at a time, heap-capped).
+# Sequential pipeline: checks, optimization, verification
 cd /Users/juliagao/cu/ElectronHydro
 J="julia --heap-size-hint=1200M --project"
 echo "STAGE tesla-benchmark (Re on channel width)"

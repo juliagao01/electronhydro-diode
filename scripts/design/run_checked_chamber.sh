@@ -1,5 +1,5 @@
 #!/bin/bash
-# Gradient check for the chamber geometry; launch the chamber optimization only if it passes.
+# Gradient check for the chamber geometry; launch the chamber optimization only if it passes
 cd /Users/juliagao/cu/ElectronHydro
 julia --project scripts/design/check_grad_chamber.jl > out/checks/check_grad_chamber.log 2>&1
 worst=$(grep -o "rel.err=[0-9.e+-]*" out/checks/check_grad_chamber.log | cut -d= -f2 | sort -g | tail -1)

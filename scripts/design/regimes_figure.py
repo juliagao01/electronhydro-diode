@@ -1,4 +1,4 @@
-# Three transport regimes of electrons in a clean 2D channel: ballistic, hydrodynamic, Ohmic.
+# Three transport regimes of electrons in a clean 2D channel: ballistic, hydrodynamic, Ohmic
 # Usage: python3 scripts/design/regimes_figure.py out.png
 import sys, numpy as np, matplotlib
 matplotlib.use("Agg")
@@ -23,7 +23,6 @@ def path(ax, xs, ys, arrow=True):
         ax.annotate("", xy=(xs[-1], ys[-1]), xytext=(xs[-2], ys[-2]),
                     arrowprops=dict(arrowstyle="-|>", color=BLUE, lw=1.8, mutation_scale=14), zorder=4)
 
-# ballistic: straight flights, bouncing only off the walls
 ax = axes[0]
 channel(ax, "Ballistic", "straight paths, collisions\nonly with the walls", "mean free path >\nchannel width")
 for y0, slope, xend in ((-0.35, 0.95, 3.85), (0.35, -0.42, 3.55)):
@@ -38,7 +37,6 @@ for y0, slope, xend in ((-0.35, 0.95, 3.85), (0.35, -0.42, 3.55)):
         xs.append(x); ys.append(y)
     path(ax, xs, ys)
 
-# hydrodynamic: collective flow, fastest in the middle (Poiseuille profile)
 ax = axes[1]
 channel(ax, "Hydrodynamic", "electrons collide with each\nother and flow like a fluid", "electron-electron\ncollisions dominate")
 for y in np.linspace(-0.45, 0.45, 7):
@@ -51,7 +49,6 @@ yy = np.linspace(-0.6, 0.6, 60)
 for x0 in (0.35, 2.25):
     ax.plot(x0 + 1.25 * (1 - (yy / 0.6) ** 2), yy, color=BLUE, lw=1.0, ls="--", alpha=0.7, zorder=2)
 
-# Ohmic: random scattering off impurities and vibrations, slow net drift
 ax = axes[2]
 channel(ax, "Ohmic", "scattering off impurities\nand lattice vibrations", "mean free path < channel width\n(red: scattering sites)")
 for y0 in (0.1,):

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Cold-start + backtracking convergence from clean_n2 state 90, then smoothing evaluation.
+# Cold-start + backtracking convergence from clean_n2 state 90, then smoothing evaluation
 cd /Users/juliagao/cu/ElectronHydro
 J="julia --heap-size-hint=1200M --project"
 until grep -q "FINAL2 DONE" out/clean_final/chain2.log; do sleep 20; done

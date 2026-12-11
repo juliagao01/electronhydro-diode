@@ -1,4 +1,5 @@
-# Tesla valve benchmark with Re defined on its channel width d = 0.12 (L_re = 0.12), like the chamber's lead-width Re.
+# Tesla valve benchmark with Re defined on its channel width d = 0.12 (L_re = 0.12), like the chamber's lead-
+# width Re
 using ElectronHydro, Printf
 geo = joinpath(@__DIR__, "..", "..", "assets", "tesla_valve.geo")
 model = build_model(geo; lc=0.015)

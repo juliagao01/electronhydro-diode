@@ -1,5 +1,5 @@
 # Cleaned ("fabricable") mockups of a saved chamber design: drop high obstacle harmonics, smooth the wall
-# control points, re-evaluate at two currents, save states + frames.
+# control points, re-evaluate at two currents, save states + frames
 using ElectronHydro, JLD2, Printf, CairoMakie
 using ElectronHydro: wall_offset, nshape
 st = load(ARGS[1]); s = st["spec"]; p63 = st["p"]

@@ -1,7 +1,6 @@
 #!/bin/bash
-# Constrained re-optimization: minimum obstacle–wall clearance `gap`, two-harmonic obstacle, I/ν = 60,
-# from the symmetric starting shape. Batches of 15 iterations with resume until the mean |ΔJ| over the
-# last 10 iterations drops below 1e-3 (or 8 batches), then a cold branch scan, diagram and obstacle figure.
+# Constrained re-optimization: minimum obstacle–wall clearance `gap`, two-harmonic obstacle, I/ν = 60, from the
+# symmetric starting shape
 # Usage: gap_chain.sh <gap> [tag]
 cd /Users/juliagao/cu/ElectronHydro
 gap=${1:-0.1}; tag=${2:-gap$(echo $gap | tr -d .)}
@@ -20,7 +19,6 @@ done
 last=$(ls out/$tag/state_*.jld2 | sort | tail -1); n=$(echo $last | sed -E 's/.*state_0*([0-9]+).jld2/\1/')
 echo "STAGE scan 5..$n" >> $log
 $J scripts/design/branch_scan.jl $tag 5 $n > out/$tag/scan.log 2>&1
-# last cold-reproducible state (scan prints "cold Di=" for successes, "FAILED" otherwise)
 good=$(grep "cold Di=" out/$tag/scan.log | tail -1 | awk '{print $2}')
 echo "last cold-reproducible state: $good" >> $log
 st=$(printf "out/%s/state_%04d.jld2" $tag $good)

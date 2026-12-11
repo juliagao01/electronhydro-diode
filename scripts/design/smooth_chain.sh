@@ -1,7 +1,6 @@
 #!/bin/bash
-# Deliberately simple shapes: few wall control points and a one-harmonic obstacle, from the default start,
-# I/ν = 60, mid-lead objective, clearance 0.1, forward budget 23.56 (same as the lead-offset runs).
-# Tags sm<ncp>h<nharm>.
+# Deliberately simple shapes: few wall control points and a one-harmonic obstacle, from the default start, I/ν =
+# 60, mid-lead objective, clearance 0.1, forward budget 23.56 (same as the lead-offset runs)
 cd /Users/juliagao/cu/ElectronHydro
 log=out/smooth.log; echo "START $(date)" >> $log
 for cfg in "4 1" "3 1" "6 1"; do set -- $cfg; tag=sm${1}h${2}

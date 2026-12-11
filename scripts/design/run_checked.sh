@@ -1,5 +1,5 @@
 #!/bin/bash
-# Re-run the gradient check; launch the optimization only if every rel.err < 1e-2.
+# Re-run the gradient check; launch the optimization only if every rel.err < 1e-2
 cd /Users/juliagao/cu/ElectronHydro
 julia --project scripts/design/check_grad.jl > out/checks/check_grad5.log 2>&1
 worst=$(grep -o "rel.err=[0-9.e+-]*" out/checks/check_grad5.log | cut -d= -f2 | sort -g | tail -1)

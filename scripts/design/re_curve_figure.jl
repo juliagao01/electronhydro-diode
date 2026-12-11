@@ -1,13 +1,11 @@
-# Figure for the current sweep: maximum mid-lead D against I/ν (each point re-optimized at that current),
-# the fixed g120 shape for comparison, and the optimized shape at each current.
+# Figure for the current sweep: maximum mid-lead D against I/ν (each point re-optimized at that current), the
+# fixed g120 shape for comparison, and the optimized shape at each current
 # Usage: julia scripts/design/re_curve_figure.jl <table.csv> <out.png>
-# table.csv rows: Re,state,Dprobe,Dcontact  (one row per current; the best run at that current)
 using ElectronHydro, JLD2, CairoMakie, DelimitedFiles
 using ElectronHydro: fluid_polygon, obstacle_radius
 
 T = readdlm(ARGS[1], ','; skipstart=1)
 Re = Float64.(T[:, 1]); files = String.(T[:, 2]); Dp = Float64.(T[:, 3]); Dc = Float64.(T[:, 4])
-# fixed g120 shape evaluated at each current (docs: "Checks of g120")
 fx = [40, 60, 80, 100, 120]; fDp = [1.080, 1.226, 1.385, 1.537, 1.669]
 
 n = length(Re); ncol = 4; nrow = cld(n, ncol)

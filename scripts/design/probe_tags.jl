@@ -1,4 +1,4 @@
-# Probe: which Cartesian face tags are which, and how fast a channel solve is.
+# Probe: which Cartesian face tags are which, and how fast a channel solve is
 using Gridap, Gridap.Geometry
 L, H = 3.0, 1.5
 n = (60, 30)

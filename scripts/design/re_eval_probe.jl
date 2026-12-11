@@ -1,4 +1,4 @@
-# Cold solves of a saved chamber design at other currents: contact and mid-lead D as in the probe objective.
+# Cold solves of a saved chamber design at other currents: contact and mid-lead D as in the probe objective
 # Usage: julia scripts/design/re_eval_probe.jl <state.jld2> <Re> [<Re> ...]
 using ElectronHydro, JLD2, Printf
 ElectronHydro.OVERHANG[] = 0.0

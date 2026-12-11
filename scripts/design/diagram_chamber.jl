@@ -1,5 +1,5 @@
-# Annotated diagram of the chamber parametrization: leads, B-spline walls with control polygons,
-# Fourier obstacle: for the starting shape and for a saved optimized state.
+# Annotated diagram of the chamber parametrization: leads, B-spline walls with control polygons, Fourier
+# obstacle: for the starting shape and for a saved optimized state
 using ElectronHydro, JLD2, CairoMakie
 using ElectronHydro: wall_offset, fluid_polygon, obstacle_radius, bspline_sample
 
@@ -23,7 +23,7 @@ end
 
 function panel!(ax, s, p; annotate=false)
     H = s.Hbox / 2
-    poly!(ax, Point2f[(0, -H), (s.L, -H), (s.L, H), (0, H)], color=(:gray55, 1.0))      # solid
+    poly!(ax, Point2f[(0, -H), (s.L, -H), (s.L, H), (0, H)], color=(:gray55, 1.0))
     fp = fluid_polygon(s, p)
     poly!(ax, Point2f[(x, y) for (x, y) in fp], color=:white, strokecolor=:black, strokewidth=1.2)
     oc = obstacle_curve(s, p)

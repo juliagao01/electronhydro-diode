@@ -1,6 +1,5 @@
-# Is the wall-attached obstacle doing anything?  Re-solve the smoothed design (a) as is,
-# (b) with the obstacle removed (R0 = -1 → empty set), (c) with the obstacle lowered so a
-# second passage opens above it.  Usage: julia scripts/design/obstacle_role.jl <state.jld2>
+# Is the wall-attached obstacle doing anything
+# Usage: julia scripts/design/obstacle_role.jl <state.jld2>
 using ElectronHydro, JLD2, Printf
 st = load(ARGS[1]); s = st["spec"]; p0 = st["p"]; c = DesignCache(s)
 ρ = zeros(length(c.xc))

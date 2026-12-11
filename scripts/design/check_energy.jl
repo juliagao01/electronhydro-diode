@@ -1,6 +1,4 @@
-# Where does the spurious Δp of the density-band channel come from?
-# Energy identity: λ·I = ∫ν|∇u|² + ∫γ|u|² + ∫α|u|² + ½∮|u|²(u·n). Split ∫α|u|² by χ bins,
-# and report the mean pressure in x-slabs to see whether the drop is per-length or at the faces.
+# Where does the spurious Δp of the density-band channel come from
 using ElectronHydro, Printf, Gridap, Statistics
 using ElectronHydro: brinkman, hcell
 
@@ -11,7 +9,7 @@ I = Re * ν * W; γ = ν / Da
 function budget(; αmax, q, eps_cells, n=(160, 60), label)
     s = DesignSpec(; L, W, margin=m, n, Re, ν, Da, alpha_max=αmax, q, eps_cells, nharm=4)
     c = DesignCache(s)
-    p = default_shape(s; bite=0.0); p[3] = 0.0           # bands only (obstacle floored to rmin)
+    p = default_shape(s; bite=0.0); p[3] = 0.0
     χ = geom_density(s, p, c.xc, c.yc)
     α = brinkman.(χ, αmax, q)
     αcf = CellField(α, c.Ω)
@@ -31,7 +29,6 @@ function budget(; αmax, q, eps_cells, n=(160, 60), label)
         println(@sprintf("   χ∈[%.2f,%.2f): cells=%5d  ∫αu²=%.4f  ∫ν|∇u|²=%.4f  mean|u|=%.3f  α=%.0f", edges[k], edges[k+1], count(sel),
                          sum(Dα[sel]), sum(Dvis[sel]), mean(sqrt.(Du2[sel] ./ c.area[sel])), mean(α[sel])))
     end
-    # mean pressure in the fluid core (|y|<0.4) per x-slab
     pc = collect(Gridap.CellData.get_array(∫(ph) * c.dΩ)) ./ c.area
     core = abs.(c.yc) .< 0.4
     xs = 0.25:0.5:3.75

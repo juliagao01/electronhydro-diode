@@ -1,10 +1,10 @@
 #!/bin/bash
-# Optimal shape and maximum mid-lead D against current: continuation from gsp1 (I/ν = 60) downward to 10
-# and upward to 100, each run warm-started from the previous optimum (mid-lead objective, clearance 0.1, no overhang).
-# Existing end points: gsp1 (60) and g120 (120). Tags rc010 ... rc100; log out/re_curve.log.
+# Optimal shape and maximum mid-lead D against current: continuation from gsp1 (I/ν = 60) downward to 10 and
+# upward to 100, each run warm-started from the previous optimum (mid-lead objective, clearance 0.1, no
+# overhang)
 cd /Users/juliagao/cu/ElectronHydro
 log=out/re_curve.log; echo "START $(date)" >> $log
-leg() { # <start state> <Re> ...
+leg() {
   start=$1; shift
   for re in "$@"; do
     tag=$(printf "rc%03d" $re)

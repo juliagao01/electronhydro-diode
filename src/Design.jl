@@ -1,17 +1,4 @@
-# Shape + topology optimization of a channel device on a fixed Cartesian pixel grid.
-#
-#   geometry (Fourier obstacle + two cubic-spline wall cut-outs) ──┐ smoothed
-#   free per-pixel density (filtered, then tanh-projected)        ──┴─ Heaviside ─→ χ_c ∈ [0,1] per cell
-#
-# Solid is realised as a Brinkman drag α(χ)·u in the incompressible Navier–Stokes
-# solve of Solver.jl (Borrvall–Petersson interpolation). Objective: diodicity,
-#     J = log Δp_fwd − log Δp_rev        at the same |I| in both directions,
-# plus a binarity penalty β·⟨χ(1−χ)⟩ and a volume penalty on the pixel field.
-# Gradient: exact discrete adjoint of the Newton-converged Gridap system,
-# chained through the projection (ForwardDiff for the shape parameters,
-# analytic + filter-transpose for the pixels). Optimizer: projected Adam.
-
-# ------------------------------------------------------------------ spec
+# Shape and topology optimization of diodicity on a Cartesian grid: Brinkman solid, discrete adjoint, projected Adam.
 
 abstract type AbstractDesignSpec end
 
@@ -20,17 +7,17 @@ Base.@kwdef struct DesignSpec <: AbstractDesignSpec
     W::Float64 = 1.0            # nominal channel width between the nominal walls
     margin::Float64 = 0.25      # solid band beyond each nominal wall, where cut-outs are carved
     n::Tuple{Int,Int} = (160, 60)
-    nharm::Int = 8              # Fourier harmonics of the obstacle radius r(θ) (h≈0.02 resolves ≲8)
+    nharm::Int = 8              # Fourier harmonics of the obstacle radius
     ncp::Int = 5                # spline control points per wall cut-out
-    Re::Float64 = 50.0          # Re = u_mean·W/ν = I/ν (width cancels in 2D)
+    Re::Float64 = 50.0          # Re = I/ν
     Da::Float64 = 1.0           # γ = ν/Da
     ν::Float64 = 0.01
     alpha_max::Float64 = 5e3    # Brinkman drag of full solid
     q::Float64 = 0.1            # Borrvall–Petersson convexity parameter
-    eps_cells::Float64 = 0.5    # Heaviside smearing width, in cells (1.0 overshoots wall dissipation ~35%)
+    eps_cells::Float64 = 0.5    # Heaviside smearing width, in cells
     filter_cells::Float64 = 2.0 # pixel density filter radius, in cells
     proj_eta::Float64 = 0.2     # tanh projection sharpness of the filtered pixel field
-    design_x::Tuple{Float64,Float64} = (1.0, 3.0)   # design region: pixels, obstacle and cut-outs live here (clean 1W leads)
+    design_x::Tuple{Float64,Float64} = (1.0, 3.0)   # design region in x
     rmin::Float64 = 0.03        # floor on the obstacle radius
 end
 
@@ -75,7 +62,7 @@ function shape_bounds(s::DesignSpec)
     lo[1], hi[1] = xa + 0.2, xb - 0.2
     lo[2], hi[2] = -0.35 * s.W, 0.35 * s.W
     lo[3], hi[3] = 0.08, 0.42 * s.W
-    for n in 1:s.nharm                       # per-harmonic bound ~0.12/n keeps r(θ) > 0 and resolvable
+    for n in 1:s.nharm
         hi[3+n] = hi[3+s.nharm+n] = 0.12 / n
         lo[3+n] = lo[3+s.nharm+n] = -0.12 / n
     end
@@ -97,7 +84,7 @@ function project_shape!(p, s::DesignSpec, lo, hi; min_window=0.4)
             mid = 0.5 * (p[o+1] + p[o+2])
             p[o+1] = mid - min_window / 2; p[o+2] = mid + min_window / 2
         end
-        if p[o+1] < lo[o+1]                       # shift the window back into its box
+        if p[o+1] < lo[o+1]
             δ = lo[o+1] - p[o+1]; p[o+1] += δ; p[o+2] += δ
         elseif p[o+2] > hi[o+2]
             δ = p[o+2] - hi[o+2]; p[o+1] -= δ; p[o+2] -= δ
@@ -105,8 +92,6 @@ function project_shape!(p, s::DesignSpec, lo, hi; min_window=0.4)
     end
     p
 end
-
-# ------------------------------------------------------------------ mesh
 
 """
     channel_model(s) -> model
@@ -134,8 +119,6 @@ function cell_centers(model)
     end
     xc, yc
 end
-
-# ------------------------------------------------------------------ geometry → density
 
 softplus(z) = z > 0 ? z + log1p(exp(-z)) : log1p(exp(z))
 smoothfloor(r, rmin; k=50.0) = rmin + softplus(k * (r - rmin)) / k
@@ -188,8 +171,8 @@ function wall_spline(s::DesignSpec, p::AbstractVector{T}, k) where {T}
     w = @view p[o+3:o+3+K]
     d = @view p[o+4+K:o+3+2K]
     gaps = exp.(w)
-    t = cumsum(gaps) ./ sum(gaps)        # t[K+1] == 1
-    λ = 0.3                              # blend with uniform knots: spacing ≥ λ·(xb−xa)/(K+1)
+    t = cumsum(gaps) ./ sum(gaps)
+    λ = 0.3
     t = (1 - λ) .* t .+ λ .* ((1:K+1) ./ (K + 1))
     xs = Vector{T}(undef, K + 2); ys = Vector{T}(undef, K + 2)
     xs[1] = xa; ys[1] = zero(T)
@@ -229,7 +212,7 @@ function geom_density(s::DesignSpec, p::AbstractVector{T}, xc, yc) where {T}
         x, y = xc[c], yc[c]
         dx, dy = x - x0, y - y0
         ρ2 = dx * dx + dy * dy
-        if ρ2 == 0                      # centre cell: solid, and atan/sqrt have NaN partials there
+        if ρ2 == 0                      # centre cell
             χ[c] = one(T); continue
         end
         θ = atan(dy, dx)
@@ -257,7 +240,7 @@ function density_filter(s::AbstractDesignSpec)
     nx, ny = s.n
     hx, hy = hcell(s)
     R = s.filter_cells * sqrt(hx * hy)
-    R > 0 || return spdiagm(0 => ones(nx * ny))           # no filtering (identity)
+    R > 0 || return spdiagm(0 => ones(nx * ny))
     kx = ceil(Int, R / hx); ky = ceil(Int, R / hy)
     I = Int[]; J = Int[]; V = Float64[]
     idx(i, j) = i + (j - 1) * nx
@@ -277,8 +260,6 @@ function density_filter(s::AbstractDesignSpec)
     end
     sparse(I, J, V, nx * ny, nx * ny)
 end
-
-# ------------------------------------------------------------------ evaluation
 
 struct DesignCache
     s::AbstractDesignSpec
@@ -301,15 +282,12 @@ function DesignCache(s::AbstractDesignSpec)
     xc, yc = cell_centers(model)
     nx, ny = s.n
     hx, hy = hcell(s)
-    # sanity: cell ordering is x-fastest and matches reshape(v, nx, ny)
     @assert abs(xc[2] - xc[1] - hx) < 1e-12 "cell ordering is not x-fastest"
     @assert abs(xc[1+nx] - xc[1]) < 1e-12 && abs(yc[1+nx] - yc[1] - hy) < 1e-12
     area = collect(Gridap.CellData.get_array(∫(1.0) * dΩ))
     F = density_filter(s)
     mask = BitVector((xc .>= s.design_x[1]) .& (xc .<= s.design_x[2]))
-    # Re on the inlet width W: Re = u_mean·W/ν = (I/W)·W/ν = I/ν — the width cancels, so I = Re·ν for
-    # every geometry. (Until 2026-10-22 this read I = Re·ν·W, which is right only for W = 1: the chamber
-    # runs tagged "Re = 80" were at I/ν = 24.)
+    # I = Re·ν: the width cancels in 2D
     I = s.Re * s.ν
     γ = s.ν / s.Da
     DesignCache(s, model, Ω, dΩ, xc, yc, area, F, mask, I, γ)
@@ -320,7 +298,6 @@ function solve_density(c::DesignCache, χ, source, drain, x0; ftol=1e-10)
     s = c.s
     α = CellField(brinkman.(χ, s.alpha_max, s.q), c.Ω)
     kw = (; I=c.I, γ=c.γ, source, drain, ν=s.ν, alpha=α, width=s.W, ftol)
-    # Gridap raises on Newton non-convergence, so a failed warm start is caught and retried cold.
     r = try
         solve_incompressible(c.model; kw..., x0)
     catch err
@@ -328,7 +305,7 @@ function solve_density(c::DesignCache, χ, source, drain, x0; ftol=1e-10)
         nothing
     end
     if r === nothing || !(r.resnorm < 1e-7)
-        println("  [solve_density] warm start failed ($source→$drain); retrying cold")   # make restarts visible
+        println("  [solve_density] warm start failed ($source→$drain); retrying cold")
         r = try
             solve_incompressible(c.model; kw..., x0=nothing, iterations=60)
         catch err
@@ -336,9 +313,7 @@ function solve_density(c::DesignCache, χ, source, drain, x0; ftol=1e-10)
             nothing
         end
         if r === nothing || !(r.resnorm < 1e-7)
-            # Continuation in current: cold Newton at full I can wander in a nearly symmetric wide chamber
-            # (sudden-expansion pitchfork). Ramp I from a quarter to full, warm-chaining the solutions;
-            # this selects the branch continuously connected to low current.
+            # ramp the current up so Newton follows the branch connected to low current
             println("  [solve_density] cold start failed ($source→$drain); continuation in I")
             x = nothing
             for f in (0.25, 0.5, 0.75, 1.0)
@@ -353,7 +328,6 @@ end
 
 """dΔp/dχ_c by the discrete adjoint: −∫_c α'(χ) ψ_u·u, with Kᵀψ = e_λ."""
 function adjoint_sensitivity(c::DesignCache, χ, r; e=nothing)
-    # `e`: gradient of a linear observable eᵀx w.r.t. the free DOFs (default: the multiplier = contact Δp)
     s = c.s
     K = Gridap.Algebra.jacobian(r.op, r.xh)
     x = get_free_dof_values(r.xh)
@@ -361,9 +335,7 @@ function adjoint_sensitivity(c::DesignCache, χ, r; e=nothing)
     if e === nothing
         e = zeros(length(x)); e[end] = 1.0
     end
-    # The Jacobian is badly conditioned (Brinkman contrast ⇒ UMFPACK pivot growth ~1e13 at
-    # sharp interfaces); a single LU solve of Kᵀψ=e can carry O(1) residual and a wrong
-    # gradient. Iteratively refine with the same factorization until the residual is tiny.
+    # K is badly conditioned, so refine the adjoint solve iteratively
     Kt = sparse(transpose(K))
     Ft = lu(Kt)
     ψ = Ft \ e
@@ -374,8 +346,7 @@ function adjoint_sensitivity(c::DesignCache, χ, r; e=nothing)
         res = e - Kt * ψ
     end
     if !(norm(res) < 1e-9)
-        # refinement stagnated (seen once, 2026-11-27, residual 5e-8): factorize K itself, which pivots
-        # differently, and solve the transposed system with that factorization
+        # refinement stalled: factorize K itself and solve the transposed system
         println("  [adjoint] refinement stagnated at $(norm(res)); retrying with lu(K)'")
         Fk = lu(sparse(K))
         ψ = Fk' \ e
@@ -401,9 +372,7 @@ each ⟨p⟩ an area average over the lead cross-section (|y| < W/2) in the two 
 distance `d` from the contact. The strips are fixed cells in the leads, so e does not depend on the design.
 """
 function probe_vector(c::DesignCache, r, d; yl=(0.0, 0.0))
-    # yl: (left, right) lead centerline offsets. The strips follow the leads cell by cell and are not
-    # differentiated: pressure is uniform across a straight lead, so the average does not depend on which
-    # lead cells are sampled.
+    # averaging strips follow the leads and are not differentiated
     s = c.s
     hx, _ = hcell(s)
     xs, xd = r.params.source == "left" ? (d, s.L - d) : (s.L - d, d)
@@ -425,16 +394,11 @@ gradient w.r.t. the shape vector `p` and the raw pixel field `ρ`.
 """
 function evaluate_design(c::DesignCache, p, ρ; β=0.0, βv=0.0, warm=Any[nothing, nothing],
                          need_grad=true, ftol=1e-10, βR=0.0, dp_budget=Inf, gap=0.0, βg=0.0, probe=0.0)
-    # probe: if > 0 the objective is the four-terminal ratio between lead cross-sections a distance `probe`
-    # from each contact (see `probe_vector`); the forward-resistance budget stays on the contact Δp_fwd.
-    # gap/βg: minimum obstacle–wall clearance, enforced by the quadratic penalty βg·gap_penalty (chamber only)
     s = c.s
     χgeom = geom_density(s, p, c.xc, c.yc)
     ρm = ρ .* c.mask
     ρf = c.F * ρm
-    # filter → normalized tanh projection: exactly 0 at ρf=0 and 1 at ρf=1
-    # (an un-normalized tanh leaves a baseline χpix(0)=H(−½)≈0.007, i.e. a uniform drag
-    #  α≈3 ≫ γ over the whole fluid — this was the 30× spurious Δp of the first run)
+    # filter, then normalized tanh projection (exactly 0 at ρf = 0 and 1 at ρf = 1)
     η = s.proj_eta
     Hlo, Hhi = heaviside(-0.5, η), heaviside(0.5, η)
     χpix = (heaviside.(ρf .- 0.5, η) .- Hlo) ./ (Hhi - Hlo)
@@ -448,18 +412,16 @@ function evaluate_design(c::DesignCache, p, ρ; β=0.0, βv=0.0, warm=Any[nothin
     Δpf, Δpr = rf.params.delta_p, rr.params.delta_p
     (Δpf > 0 && Δpr > 0) || error("non-positive pressure drop: fwd=$Δpf rev=$Δpr")
 
-    # binarity penalty on the FILTERED field ρf (pre-projection): a projected field is ≈0 for
-    # ρf<0.5, so a penalty on it would never see a faint "haze" of 1-10% densities, which the
-    # Brinkman interpolation nevertheless turns into a drag 10-100× γ.
+    # binarity penalty on the filtered field, before projection
     Pbin = sum(c.area .* ρf .* (1 .- ρf)) / Ad
     Pvol = sum(c.area .* χpix) / Ad
-    # forward-resistance budget: quadratic hinge on log(Δp_fwd / dp_budget) (0 when Δp_fwd ≤ budget)
+    # forward-resistance budget: quadratic hinge on log(Δp_fwd / dp_budget)
     hR = max(0.0, log(Δpf) - log(dp_budget))
     Pgap = gap > 0 ? gap_penalty(s, p, gap) : 0.0
     yl = Float64.(lead_offsets(s, p))
     ef = probe > 0 ? probe_vector(c, rf, probe; yl) : nothing
     er = probe > 0 ? probe_vector(c, rr, probe; yl) : nothing
-    Δpfp = probe > 0 ? dot(ef, get_free_dof_values(rf.xh)) : Δpf     # objective drops
+    Δpfp = probe > 0 ? dot(ef, get_free_dof_values(rf.xh)) : Δpf
     Δprp = probe > 0 ? dot(er, get_free_dof_values(rr.xh)) : Δpr
     (Δpfp > 0 && Δprp > 0) || error("non-positive probe pressure drop: fwd=$Δpfp rev=$Δprp")
     J = log(Δpfp) - log(Δprp) + β * Pbin + βv * Pvol + βR * hR^2 + βg * Pgap
@@ -469,7 +431,7 @@ function evaluate_design(c::DesignCache, p, ρ; β=0.0, βv=0.0, warm=Any[nothin
         gf = adjoint_sensitivity(c, χ, rf; e=ef)
         gr = adjoint_sensitivity(c, χ, rr; e=er)
         gχ = gf ./ Δpfp .- gr ./ Δprp
-        if βR * hR > 0                      # budget term acts on the contact Δp_fwd
+        if βR * hR > 0
             gfc = probe > 0 ? adjoint_sensitivity(c, χ, rf) : gf
             gχ = gχ .+ (2βR * hR) .* gfc ./ Δpf
         end
@@ -482,7 +444,7 @@ function evaluate_design(c::DesignCache, p, ρ; β=0.0, βv=0.0, warm=Any[nothin
     end
     clear = s isa ChamberSpec ? minimum(obstacle_clearance(s, p)) : NaN
 
-    gray = sum(c.area .* (χ .* (1 .- χ) .> 0.09)) / sum(c.area)   # fraction of cells with 0.1<χ<0.9
+    gray = sum(c.area .* (χ .* (1 .- χ) .> 0.09)) / sum(c.area)
     info = (; Δpf, Δpr, Di=Δpr / Δpf, Δpfp, Δprp, Dp=Δprp / Δpfp, Pbin, Pvol, gray, hR, Pgap, clear,
             resf=rf.resnorm, resr=rr.resnorm,
             massf=(rf.params.source_current, rf.params.drain_current),
@@ -490,8 +452,6 @@ function evaluate_design(c::DesignCache, p, ρ; β=0.0, βv=0.0, warm=Any[nothin
     fields = (; χ, χgeom, χpix, jf=cell_speed(c, rf.uh), jr=cell_speed(c, rr.uh))
     (; J, gp, gρ, info, fields)
 end
-
-# ------------------------------------------------------------------ plotting
 
 """Three-panel figure: density χ, |j| forward, |j| reverse (χ=0.5 contour overlaid)."""
 function plot_design(c::DesignCache, fields, info; title="")
@@ -517,8 +477,6 @@ function plot_design(c::DesignCache, fields, info; title="")
     end
     fig
 end
-
-# ------------------------------------------------------------------ Adam
 
 mutable struct AdamState
     m::Vector{Float64}
@@ -564,10 +522,6 @@ function adam_optimize!(c::DesignCache, p, ρ; iters=100, lr_p=0.004, lr_ρ=0.05
                         harmonic_scaling=true, βR=0.0, dp_budget=Inf, adam_state=nothing,
                         coldstart=false, max_backtrack=4, gap=0.0, βg=0.0,
                         p_prev=nothing, ρ_prev=nothing, probe=0.0)
-    # p_prev/ρ_prev: a design known to solve (e.g. the checkpoint's evaluated design on resume), so the
-    # first iteration of a resumed batch can backtrack instead of aborting on a Newton failure.
-    # dp_budget: positive = absolute; negative = multiple of the first iteration's Δp_fwd (resolved once,
-    # persisted in the checkpoints and restored on resume via a positive value)
     s = c.s
     mkpath(outdir)
     lo, hi = shape_bounds(s)
@@ -575,7 +529,7 @@ function adam_optimize!(c::DesignCache, p, ρ; iters=100, lr_p=0.004, lr_ρ=0.05
     ρ .= clamp.(ρ, 0, 1)
     ap = AdamState(length(p), lr_p)
     aρ = AdamState(length(ρ), lr_ρ)
-    if adam_state !== nothing            # carry Adam's moments across a resume (no restart jolt)
+    if adam_state !== nothing
         ap.m .= adam_state.pm; ap.v .= adam_state.pv; ap.t = adam_state.t
         aρ.m .= adam_state.ρm; aρ.v .= adam_state.ρv
         aρ.t = hasproperty(adam_state, :ρt) ? adam_state.ρt : adam_state.t
@@ -587,15 +541,14 @@ function adam_optimize!(c::DesignCache, p, ρ; iters=100, lr_p=0.004, lr_ρ=0.05
     isfile(histfile) || open(histfile, "w") do io
         println(io, "iter,J,dp_fwd,dp_rev,Di,Pbin,Pvol,gray,beta,gnorm_p,gnorm_rho,seconds,clear")
     end
-    budget = dp_budget                      # negative ⇒ multiple of the first iteration's Δp_fwd
-    p_prev = p_prev === nothing ? nothing : copy(p_prev)   # previous accepted design, for backtracking
+    budget = dp_budget
+    p_prev = p_prev === nothing ? nothing : copy(p_prev)
     ρ_prev = ρ_prev === nothing ? nothing : copy(ρ_prev)
     for it in start_iter:start_iter+iters-1
         t0 = time()
         βi = βf(it)
-        coldstart && (warm[1] = nothing; warm[2] = nothing)   # only accept cold-reproducible solutions
-        # Evaluate; if Newton fails (no steady solution for this design), backtrack: halve the last
-        # step toward the previous design and retry, up to `max_backtrack` times.
+        coldstart && (warm[1] = nothing; warm[2] = nothing)
+        # on a Newton failure, halve the step toward the previous design and retry
         ev = nothing
         for bt in 0:max_backtrack
             try
@@ -624,7 +577,7 @@ function adam_optimize!(c::DesignCache, p, ρ; iters=100, lr_p=0.004, lr_ρ=0.05
                 "gray=$(round(ev.info.gray; sigdigits=3)) clear=$(round(ev.info.clear; digits=3)) β=$βi |gp|=$(round(norm(ev.gp); sigdigits=3)) " *
                 "|gρ|=$(round(norm(ev.gρ); sigdigits=3)) res=($(round(ev.info.resf; sigdigits=2)),$(round(ev.info.resr; sigdigits=2))) $(round(dt; digits=1))s")
         flush(stdout)
-        p_eval = copy(p); ρ_eval = copy(ρ)                 # the design this row's J/info belong to
+        p_eval = copy(p); ρ_eval = copy(ρ)
         p_prev = copy(p); ρ_prev = copy(ρ)
         if plot_every > 0 && (it % plot_every == 0 || it == start_iter)
             fig = plot_design(c, ev.fields, ev.info;
@@ -632,7 +585,6 @@ function adam_optimize!(c::DesignCache, p, ρ; iters=100, lr_p=0.004, lr_ρ=0.05
             save(joinpath(outdir, @sprintf("frame_%04d.png", it)), fig)
         end
         append!(hist, collect(Float64, line))
-        # step
         adam_step!(p, ev.gp, ap; scale=lr_scale)
         project_shape!(p, s, lo, hi)
         if it >= pixels_from
@@ -640,8 +592,6 @@ function adam_optimize!(c::DesignCache, p, ρ; iters=100, lr_p=0.004, lr_ρ=0.05
             ρ .= clamp.(ρ, 0, 1)
             ρ[.!c.mask] .= 0.0
         end
-        # checkpoint: `p`/`ρ` = evaluated design (matches J/info); `p_next`/`ρ_next`/`adam` = state to
-        # resume from at iteration it+1 (post-step, moments after this step); `budget` = resolved budget
         jldsave(joinpath(outdir, @sprintf("state_%04d.jld2", it)); p=p_eval, ρ=ρ_eval, J=ev.J, info=ev.info, spec=s,
                 p_next=copy(p), ρ_next=copy(ρ), budget=budget, gap=gap,
                 adam=(; pm=copy(ap.m), pv=copy(ap.v), ρm=copy(aρ.m), ρv=copy(aρ.v), t=ap.t, ρt=aρ.t))

@@ -1,4 +1,4 @@
-# Solve a saved design at other currents and report D at the contacts and between mid-lead probes.
+# Solve a saved design at other currents and report D at the contacts and between mid-lead probes
 # Usage: julia scripts/design/re_eval.jl <state.jld2> <Re> [<Re> ...]
 using ElectronHydro, JLD2, Printf, Statistics
 using Gridap: Point

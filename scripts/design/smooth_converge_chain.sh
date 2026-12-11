@@ -1,5 +1,6 @@
 #!/bin/bash
-# 1) converge the two-harmonic chamber (clean_n2) at I/ν=60; 2) smooth the converged walls hard; 3) re-solve at 60/80, render.
+# 1) converge the two-harmonic chamber (clean_n2) at I/ν=60; 2) smooth the converged walls hard; 3) re-solve at
+# 60/80, render
 cd /Users/juliagao/cu/ElectronHydro
 J="julia --heap-size-hint=1200M --project"
 TOL=4e-4

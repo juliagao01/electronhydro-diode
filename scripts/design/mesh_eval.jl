@@ -1,4 +1,4 @@
-# Evaluate a saved chamber design on other meshes (cold solves): contact and mid-lead D, as in the objective.
+# Evaluate a saved chamber design on other meshes (cold solves): contact and mid-lead D, as in the objective
 # Usage: julia scripts/design/mesh_eval.jl <state.jld2> <nx> [<nx> ...]     (ny = nx/2)
 using ElectronHydro, JLD2, Printf
 ElectronHydro.OVERHANG[] = 0.0

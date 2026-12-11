@@ -1,6 +1,6 @@
 #!/bin/bash
-# Option 4 then option 2: (1) re-optimize the reference family with the four-terminal objective (probe60),
-# (2) coarse global search gs60, (3) polish the top global-search candidates on the fine mesh (gsp1..3).
+# Option 4 then option 2: (1) re-optimize the reference family with the four-terminal objective (probe60), (2)
+# coarse global search gs60, (3) polish the top global-search candidates on the fine mesh (gsp1..3)
 cd /Users/juliagao/cu/ElectronHydro
 log=out/global_chain.log; echo "CHAIN START $(date)" >> $log
 [ -f out/probe60/chain.log ] && grep -q "DONE" out/probe60/chain.log || \

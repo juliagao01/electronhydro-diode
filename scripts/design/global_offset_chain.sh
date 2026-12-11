@@ -1,7 +1,6 @@
 #!/bin/bash
 # Global search with the outlet lead offset as a search variable from the start (OFFSET=1 in global_search.jl),
-# then fine-mesh polish of the top 3 candidates at their offsets. Waits for fromscratch_offset.sh.
-# Log: out/global_offset.log
+# then fine-mesh polish of the top 3 candidates at their offsets
 cd /Users/juliagao/cu/ElectronHydro
 until grep -q "^DONE" out/fromscratch.log 2>/dev/null; do sleep 120; done
 log=out/global_offset.log; echo "START $(date)" >> $log

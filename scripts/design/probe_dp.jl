@@ -1,13 +1,12 @@
-# Four-terminal pressure drop: solve both drive directions and report the pressure drop between
-# probe cross-sections inside the leads (mean of p over the lead width at x = xs and x = xd), next
-# to the contact-to-contact drop the optimizer uses (multiplier on the source face, drain at zero).
-# The leads' own Poiseuille drop is reciprocal, so probing inside them raises D = Δp_rev / Δp_fwd.
+# Four-terminal pressure drop: solve both drive directions and report the pressure drop between probe cross-
+# sections inside the leads (mean of p over the lead width at x = xs and x = xd), next to the contact-to-contact
+# drop the optimizer uses (multiplier on the source face, drain at zero)
 # Usage: julia scripts/design/probe_dp.jl <state.jld2> [x_left=0.5] [x_right=3.5]
 using ElectronHydro, JLD2, Printf, Statistics
 using Gridap: Point
 st = load(ARGS[1]); s = st["spec"]; p = st["p"]; ρ = st["ρ"]
 c = DesignCache(s)
-χ = geom_density(s, p, c.xc, c.yc)      # pixels are all off in these runs
+χ = geom_density(s, p, c.xc, c.yc)
 rf = ElectronHydro.solve_density(c, χ, "left", "right", nothing)
 rr = ElectronHydro.solve_density(c, χ, "right", "left", nothing)
 w2 = s.W / 2

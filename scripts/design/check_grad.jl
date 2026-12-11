@@ -1,7 +1,4 @@
-# Verification before any optimization:
-#   1. mass balance + Newton residuals of a density-penalized solve
-#   2. Stokes-limit reciprocity: Di → 1 as Re → 0 (Onsager)
-#   3. adjoint gradient vs central finite differences, shape params and pixels
+# Verification before any optimization: 1
 using ElectronHydro, LinearAlgebra, Printf
 using ElectronHydro: wall_offset
 
@@ -11,15 +8,14 @@ println("eps_cells=$EPS")
 c = DesignCache(s)
 println("cells=$(length(c.xc))  h=$(ElectronHydro.hcell(s))  I=$(c.I) γ=$(c.γ)")
 p = default_shape(s)
-p[3+2] = 0.03              # a2
-p[3+s.nharm+2] = 0.04      # b2
-p[wall_offset(s, 1)+4+s.ncp+2] = 0.08   # deeper top bite at control point 3 (middle)
+p[3+2] = 0.03
+p[3+s.nharm+2] = 0.04
+p[wall_offset(s, 1)+4+s.ncp+2] = 0.08
 ρ = zeros(length(c.xc))
-# a few gray pixels downstream of the obstacle, inside the design region
 pix = findall(i -> abs(c.xc[i] - (p[1] + 0.45)) < 0.06 && abs(c.yc[i] - p[2]) < 0.06, 1:length(c.xc))
 ρ[pix] .= 0.5
 β, βv = 1.0, 0.1
-βR, dpb = 0.5, 0.5          # forward-resistance hinge active (Δp_fwd ≈ 1.2 > 0.5)
+βR, dpb = 0.5, 0.5
 
 t = @elapsed ev = evaluate_design(c, p, ρ; β, βv, βR, dp_budget=dpb)
 println(@sprintf("eval+grad %.1fs  J=%.8f  Δp=(%.6f, %.6f)  Di=%.6f", t, ev.J, ev.info.Δpf, ev.info.Δpr, ev.info.Di))

@@ -1,5 +1,5 @@
-# Annotated figure answering "where is the obstacle?": geometry with the Fourier obstacle in its own
-# color, and the forward / reverse current-density fields with streamlines and the measured flux split.
+# Annotated figure answering "where is the obstacle?": geometry with the Fourier obstacle in its own color, and
+# the forward / reverse current-density fields with streamlines and the measured flux split
 # Usage: julia scripts/design/obstacle_figure.jl <state.jld2> <out.png>
 using ElectronHydro, JLD2, Printf, CairoMakie, Gridap
 using ElectronHydro: fluid_polygon, obstacle_radius
@@ -11,9 +11,8 @@ g(v) = reshape(v, nx, ny)
 cellavg(r, e) = collect(Gridap.CellData.get_array(∫(r.uh ⋅ e) * c.dΩ)) ./ c.area
 rf = ElectronHydro.solve_density(c, χ, "left", "right", nothing)
 rr = ElectronHydro.solve_density(c, χ, "right", "left", nothing)
-# four-terminal D: mean pressure over the lead cross-sections at mid-lead (x = 0.5 and L - 0.5)
 using Statistics; using Gridap: Point
-yl = Float64.(ElectronHydro.lead_offsets(s, p))      # lead centerline offsets (zeros for states without them)
+yl = Float64.(ElectronHydro.lead_offsets(s, p))
 section_mean(ph, x) = (y0 = x < s.L / 2 ? yl[1] : yl[2]; mean(ph(Point(x, y0 + y)) for y in range(-0.4s.W, 0.4s.W; length=17)))
 xl, xr = 0.5, s.L - 0.5
 Dprobe = (section_mean(rr.ph, xr) - section_mean(rr.ph, xl)) / (section_mean(rf.ph, xl) - section_mean(rf.ph, xr))
@@ -21,7 +20,6 @@ ex, ey = VectorValue(1.0, 0.0), VectorValue(0.0, 1.0)
 uf = (g(cellavg(rf, ex)), g(cellavg(rf, ey))); ur = (g(cellavg(rr, ex)), g(cellavg(rr, ey)))
 spd(u) = sqrt.(u[1] .^ 2 .+ u[2] .^ 2)
 jmax = max(maximum(spd(uf)), maximum(spd(ur)))
-# flux split on the column through the obstacle center
 ic = clamp(round(Int, (p[1] - c.xc[1]) / hx) + 1, 1, nx)
 fluid = g(χ)[ic, :] .< 0.5
 jo = clamp(round(Int, (p[2] - ys[1]) / hy) + 1, 1, ny)
@@ -33,7 +31,6 @@ function split(u)
     100Iup / (Iup + Ilo), 100Ilo / (Iup + Ilo)
 end
 sf, sr = split(uf), split(ur)
-# geometry
 θ = range(0, 2π; length=400)
 oc = Point2f[(p[1] + obstacle_radius(s, p, t) * cos(t), p[2] + obstacle_radius(s, p, t) * sin(t)) for t in θ]
 fp = Point2f[(x, y) for (x, y) in fluid_polygon(s, p)]
@@ -59,7 +56,6 @@ for (row, (u, lab, dp, sp)) in enumerate(((uf, "forward (left → right)", rf.pa
               title=@sprintf("|j| %s   current below the obstacle: %.0f%%, above: %.0f%%", lab, sp[2], sp[1]))
     hm = heatmap!(ax, xs, ys, spd(u); colormap=:viridis, colorrange=(0, jmax))
     contour!(ax, xs, ys, g(χ); levels=[0.5], color=:white, linewidth=1.0)
-    # streamlines from an interpolated field
     look(A) = (x, y) -> begin
         i = clamp(round(Int, (x - xs[1]) / hx) + 1, 1, nx); j = clamp(round(Int, (y - ys[1]) / hy) + 1, 1, ny)
         g(χ)[i, j] < 0.5 ? A[i, j] : 0.0

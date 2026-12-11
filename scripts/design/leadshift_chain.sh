@@ -1,10 +1,6 @@
 #!/bin/bash
 # Outlet lead shifted vertically against the inlet, in whole-cell steps (offsets between grid lines change the
-# lead's effective width, a mesh artifact). Only the relative offset matters because the chamber is free, so the
-# inlet stays at 0. At each offset the other 47 parameters are re-optimized, starting from the neighbor.
-# I/ν = 60 from gsp1, fixed forward budget 23.56 (the value gsp1's family ran with). Tags lo60p10 (outlet +0.1) ...
-# DUCT=1: walls may not cut into the straight duct between the leads (no throat narrower than the lead).
-# LEGS="-1" runs only the downward leg.
+# lead's effective width, a mesh artifact)
 # Usage: [DUCT=1] [LEGS="1 -1"] leadshift_chain.sh <Re> <start state> <prefix> <budget>
 cd /Users/juliagao/cu/ElectronHydro
 re=$1; start0=$2; pre=$3; dpb=$4; log=out/leadshift_$pre.log; echo "START $(date)" >> $log

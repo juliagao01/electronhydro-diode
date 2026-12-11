@@ -1,5 +1,4 @@
-# Directional-derivative step scan at a given eps_cells and Newton ftol.
-# If the adjoint is right, FD(h) should plateau on dot(g, d) as h shrinks until noise takes over.
+# Directional-derivative step scan at a given eps_cells and Newton ftol
 using ElectronHydro, LinearAlgebra, Printf, Random
 using ElectronHydro: wall_offset
 EPS = parse(Float64, get(ENV, "EPS", "0.5")); FTOL = parse(Float64, get(ENV, "FTOL", "1e-10"))

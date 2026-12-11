@@ -1,6 +1,6 @@
 #!/bin/bash
 # After the smoothing stage: branch-scan clean_n2 (every 5th state), restart from the last cold-reproducible
-# state with cold-start solves only, converge, then smooth + evaluate.
+# state with cold-start solves only, converge, then smooth + evaluate
 cd /Users/juliagao/cu/ElectronHydro
 J="julia --heap-size-hint=1200M --project"
 until grep -q "FINAL DONE" out/clean_final/chain.log; do sleep 20; done

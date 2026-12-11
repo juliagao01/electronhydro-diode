@@ -1,5 +1,5 @@
 #!/bin/bash
-# Replacement tail of gap_chain.sh for gap01: sparse cold scan (every 5th state, 50..90), then figures.
+# Replacement tail of gap_chain.sh for gap01: sparse cold scan (every 5th state, 50..90), then figures
 cd /Users/juliagao/cu/ElectronHydro
 J="julia --heap-size-hint=1200M --project"; tag=gap01; log=out/$tag/chain.log
 echo "STAGE sparse scan 50..90 step 5 (full scan stopped after state 7: too slow)" >> $log

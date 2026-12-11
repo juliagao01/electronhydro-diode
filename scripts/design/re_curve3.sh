@@ -1,7 +1,6 @@
 #!/bin/bash
 # Second pass of the current sweep: approach I/ν = 100 and 80 from above (from g120, the I/ν = 120 design),
-# because the fixed g120 shape already beats the from-below result at 100. Waits for re_curve.sh to finish.
-# Third pass (re_curve3.sh): continue the from-above leg to 60, 50, 40 from rd080.
+# because the fixed g120 shape already beats the from-below result at 100
 cd /Users/juliagao/cu/ElectronHydro
 log=out/re_curve.log
 

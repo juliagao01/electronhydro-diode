@@ -1,4 +1,4 @@
-# Render the design-variable bounds of the chamber parametrization as a white-background PNG table.
+# Render the design-variable bounds of the chamber parametrization as a white-background PNG table
 # Usage: python3 scripts/design/bounds_table.py out/tables/bounds.png
 import sys, matplotlib
 matplotlib.use("Agg")

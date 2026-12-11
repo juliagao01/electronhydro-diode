@@ -1,9 +1,5 @@
-# Coarse global search (differential evolution) over a reduced description of the chamber design, to look
-# for basins the gradient optimizer cannot reach. Objective: four-terminal D between mid-lead probes,
-# with the usual hinge on the contact Δp_fwd and the clearance enforced by shrinking the obstacle.
-# Genes (17): obstacle x0, y0, R0, a1, a2, b1, b2; five upper-wall heights and five lower-wall depths at
-# x = 1.1, 1.55, 2.0, 2.45, 2.9 (linear interpolation onto the 10 evenly spaced control points per wall).
-# Every candidate is solved cold on an 80×40 mesh, so a score is a cold-reproducible steady result.
+# Coarse global search (differential evolution) over a reduced description of the chamber design, to look for
+# basins the gradient optimizer cannot reach
 # Usage: julia scripts/design/global_search.jl <tag> [pop=40] [gens=12] [Re=60] [seed=1] [budget=30.72]
 using ElectronHydro, JLD2, Printf, Random, LinearAlgebra
 tag = ARGS[1]; arg(i, d) = length(ARGS) >= i ? parse(Float64, ARGS[i]) : d
@@ -13,8 +9,6 @@ ElectronHydro.OVERHANG[] = 0.0
 s = ChamberSpec(n=(80, 40), nharm=2, ncp=10, Re=Re, Da=1.0); c = DesignCache(s)
 lo, hi = shape_bounds(s)
 glo = vcat(lo[1:7], fill(0.2, 5), fill(-0.95, 5)); ghi = vcat(hi[1:7], fill(0.95, 5), fill(-0.2, 5))
-# OFFSET=1 (env): gene 18 is the outlet lead offset (inlet at 0; only the relative offset matters), snapped to
-# whole coarse cells (0.05, also whole fine cells), with the walls kept outside the duct joining the leads.
 const USEOFF = get(ENV, "OFFSET", "0") == "1"
 USEOFF && (push!(glo, -0.5); push!(ghi, 0.5))
 const NGENE = length(glo)
@@ -70,7 +64,7 @@ else
 end
 for gen in gen0+1:NG
     t0 = time()
-    for i in 1:NP                                   # DE/rand/1/bin, F = 0.6, CR = 0.8
+    for i in 1:NP
         r = randperm(rng, NP); r = r[r .!= i][1:3]
         v = clamp.(G[r[1]] .+ 0.6 .* (G[r[2]] .- G[r[3]]), glo, ghi)
         jr = rand(rng, 1:NGENE); u = [(rand(rng) < 0.8 || j == jr) ? v[j] : G[i][j] for j in 1:NGENE]

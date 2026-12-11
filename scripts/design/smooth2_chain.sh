@@ -1,5 +1,6 @@
 #!/bin/bash
-# Smoothest obstacle: nharm=2 (ellipse-like) from the polished nharm=4 design; evaluate, polish 15 steps, render at 60 and 80.
+# Smoothest obstacle: nharm=2 (ellipse-like) from the polished nharm=4 design; evaluate, polish 15 steps, render
+# at 60 and 80
 cd /Users/juliagao/cu/ElectronHydro
 J="julia --heap-size-hint=1200M --project"
 until grep -q "SMOOTH80 DONE" out/clean/smooth80.log 2>/dev/null; do sleep 10; done

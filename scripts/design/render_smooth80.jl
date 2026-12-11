@@ -1,4 +1,4 @@
-# Render the fabricable (polished, nharm=4) design at I/ν = 80 — the "smooth" counterpart of state 63.
+# Render the fabricable (polished, nharm=4) design at I/ν = 80 — the "smooth" counterpart of state 63
 using ElectronHydro, JLD2, Printf, CairoMakie
 st = load("out/clean_polish/state_0015.jld2"); s = ElectronHydro.with(st["spec"]; Re=80.0); p = st["p_next"]
 c = DesignCache(s)

@@ -1,5 +1,5 @@
-# Widen the passage above the obstacle: move the upper-wall dome control points radially away from the
-# obstacle center by δ (neighbors shift sideways to keep spacing), project onto the bounds, save.
+# Widen the passage above the obstacle: move the upper-wall dome control points radially away from the obstacle
+# center by δ (neighbors shift sideways to keep spacing), project onto the bounds, save
 # Usage: julia scripts/design/widen_top.jl <in.jld2> <out.jld2> <δ> [first=5] [last=8]
 using ElectronHydro, JLD2, Printf
 st = load(ARGS[1]); s = st["spec"]; p = copy(st["p"]); δ = parse(Float64, ARGS[3])

@@ -1,9 +1,9 @@
-# Check the clearance penalty: value, FD gradient vs ForwardDiff, and that it is zero when satisfied.
+# Check the clearance penalty: value, FD gradient vs ForwardDiff, and that it is zero when satisfied
 using ElectronHydro, Printf, ForwardDiff, LinearAlgebra
 s = ChamberSpec(n=(80, 40), nharm=2, ncp=10, Re=30.0)
 p = default_shape(s)
 println("default shape: min clearance = ", round(minimum(obstacle_clearance(s, p)); digits=4), "  penalty(gap=0.1) = ", gap_penalty(s, p, 0.1))
-p[2] = 0.45                              # push the obstacle up toward the wall at y = 0.7 (R0 = 0.25 → clearance ≈ 0)
+p[2] = 0.45
 println("raised obstacle: min clearance = ", round(minimum(obstacle_clearance(s, p)); digits=4))
 gap = 0.2
 g = ForwardDiff.gradient(pp -> gap_penalty(s, pp, gap), p)

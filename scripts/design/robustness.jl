@@ -1,12 +1,12 @@
-# Robustness to smoothing: re-evaluate a saved design after (1) dropping obstacle Fourier harmonics
-# above nkeep, (2) additionally smoothing wall control points / bite depths with a 1-2-1 filter.
+# Robustness to smoothing: re-evaluate a saved design after (1) dropping obstacle Fourier harmonics above nkeep,
+# (2) additionally smoothing wall control points / bite depths with a 1-2-1 filter
 using ElectronHydro, JLD2, Printf
 using ElectronHydro: wall_offset, nshape
 st = load(ARGS[1]); s = st["spec"]; p0 = st["p"]; ρ0 = st["ρ"]
-haskey(ENV, "RE") && (s = ElectronHydro.with(s; Re=parse(Float64, ENV["RE"])))   # optional current override
+haskey(ENV, "RE") && (s = ElectronHydro.with(s; Re=parse(Float64, ENV["RE"])))
 println("Re (I/ν) = ", s.Re)
 c = DesignCache(s)
-ρb = ρ0 .* c.mask                                   # keep pixels as in the saved state (binarize for v1)
+ρb = ρ0 .* c.mask
 if any(ρb .> 0)
     ρb = Float64.(c.F * ρb .> 0.5)
 end

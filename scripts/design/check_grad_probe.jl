@@ -1,4 +1,4 @@
-# Gradient check of the four-terminal (mid-lead probe) objective for the chamber geometry (coarse grid).
+# Gradient check of the four-terminal (mid-lead probe) objective for the chamber geometry (coarse grid)
 using ElectronHydro, LinearAlgebra, Printf, Random
 using ElectronHydro: wall_offset
 s = ChamberSpec(n=(80, 40), nharm=6, ncp=8, Re=30.0)
@@ -6,7 +6,7 @@ c = DesignCache(s)
 println("cells=$(length(c.xc)) h=$(ElectronHydro.hcell(s)) nshape=$(ElectronHydro.nshape(s)) I=$(c.I)")
 p = default_shape(s)
 p[3+2] = 0.03; p[3+s.nharm+2] = 0.04
-o1 = wall_offset(s, 1); p[o1+2*4] += 0.1; p[o1+2*5-1] += 0.1        # nudge an upper-wall point up and right
+o1 = wall_offset(s, 1); p[o1+2*4] += 0.1; p[o1+2*5-1] += 0.1
 o2 = wall_offset(s, 2); p[o2+2*3] -= 0.08
 ρ = zeros(length(c.xc))
 t = @elapsed ev = evaluate_design(c, p, ρ; βR=0.5, dp_budget=0.5, probe=0.5)
@@ -23,4 +23,3 @@ for (k, nm) in sort(collect(names))
     println(@sprintf("%-10s adjoint=% .6e  FD=% .6e  rel.err=%.2e", nm, ev.gp[k], fd, abs(ev.gp[k] - fd) / max(abs(fd), 1e-12)))
     flush(stdout)
 end
-# save a picture of the starting geometry
